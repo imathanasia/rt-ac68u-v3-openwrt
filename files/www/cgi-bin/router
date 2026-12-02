@@ -1,0 +1,83 @@
+#!/bin/sh
+set -u
+
+Q=${QUERY_STRING:-}
+
+jsonstr() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+case "$Q" in
+stat)
+	TEMP=$(awk '{printf "%d", $1/1000}' /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo 0)
+	LOAD=$(cut -d' ' -f1 /proc/loadavg 2>/dev/null || echo 0)
+	MEM=$(awk '/MemAvailable/{printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)
+	UP=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo 0)
+	STA=0
+	NEIGH=$(ip neigh show 2>/dev/null | wc -l)
+	WAN=down
+	ip -4 route show default dev wan 2>/dev/null | grep -q . && WAN=up || true
+	PKGS=$(apk info -v 2>/dev/null | wc -l)
+	[ "$PKGS" -gt 0 ] 2>/dev/null || PKGS=$(ls /usr/lib/opkg/info/*.control 2>/dev/null | wc -l)
+
+	RADIOS='['
+	first=1
+	for i in 0 1; do
+		ssid=$(uci -q get "wireless.default_radio$i.ssid" 2>/dev/null || true)
+		ch=$(uci -q get "wireless.radio$i.channel" 2>/dev/null || true)
+		ifc=$(ls /sys/class/ieee80211/phy$i/interfaces 2>/dev/null | head -n 1)
+		[ -n "$ifc" ] || ifc="phy$i-ap0"
+		sta=$(iwinfo "$ifc" assoc 2>/dev/null | grep -c 'Signal:' || true)
+		STA=$((STA + sta))
+		[ "$first" -eq 1 ] || RADIOS="$RADIOS,"
+		RADIOS="$RADIOS{\"ssid\":\"$(jsonstr "$ssid")\",\"if\":\"$ifc\",\"ch\":\"$ch\",\"sta\":$sta}"
+		first=0
+	done
+	RADIOS="$RADIOS]"
+
+	CLIENTS='['
+	first=1
+	for line in $(ip neigh show dev br-lan 2>/dev/null | head -n 6); do
+		cip=${line%% *}
+		rest=${line#* }
+		cmac=${rest%% *}
+		[ "$first" -eq 1 ] || CLIENTS="$CLIENTS,"
+		CLIENTS="$CLIENTS{\"ip\":\"$(jsonstr "$cip")\",\"mac\":\"$(jsonstr "$cmac")\"}"
+		first=0
+	done
+	CLIENTS="$CLIENTS]"
+
+	printf 'Content-Type: application/json\r\nCache-Control: no-store\r\n\r\n'
+	printf '{"temp":"%s","load":"%s","mem":{"available":"%s"},"uptime":%s,"stations":%s,"neigh":%s,"wan":"%s","pkgs":"%s","radios":%s,"clients":%s}' \
+		"$TEMP" "$LOAD" "$MEM" "$UP" "$STA" "$NEIGH" "$WAN" "$PKGS" "$RADIOS" "$CLIENTS"
+	;;
+qr=*)
+	n=${Q#qr=}
+	case "$n" in 0|1) ;; *) n=0 ;; esac
+	printf 'Content-Type: image/png\r\nCache-Control: no-store\r\n\r\n'
+	cat "/www/qr$n.png"
+	;;
+wifi-reload)
+	wifi up >/dev/null 2>&1 || true
+	printf 'Content-Type: application/json\r\n\r\n{"ok":true}\n'
+	;;
+ping)
+	out=$(ping -c 4 -W 2 1.1.1.1 2>&1 || true)
+	loss=$(printf '%s\n' "$out" | sed -n 's/.*\([0-9][0-9]*\)% packet loss.*/\1/p' | tail -n 1)
+	avg=$(printf '%s\n' "$out" | sed -n 's/.*= [0-9.]*\/\([0-9.]*\)\/.*/\1/p' | tail -n 1)
+	[ -n "$loss" ] || loss=100
+	[ -n "$avg" ] || avg=0
+	printf 'Content-Type: application/json\r\n\r\n{"ok":%s,"summary":"4 packets to 1.1.1.1 — %s%% loss, avg %s ms"}\n' \
+		"$([ "$loss" -lt 100 ] && echo true || echo false)" "$loss" "$avg"
+	;;
+diag)
+	printf 'Content-Type: text/plain; charset=utf-8\r\n\r\n'
+	printf 'model: '; cat /tmp/sysinfo/model 2>/dev/null || true
+	printf 'release: '; grep -h '^DISTRIB_DESCRIPTION=' /etc/openwrt_release 2>/dev/null || true
+	printf '\n=== addresses ===\n'; ip -br addr 2>/dev/null || true
+	printf '\n=== routes ===\n'; ip route 2>/dev/null || true
+	printf '\n=== radios ===\n'; iwinfo 2>/dev/null || true
+	printf '\n=== log ===\n'; logread -n 20 2>/dev/null || true
+	;;
+*)
+	printf 'Content-Type: application/json\r\n\r\n{"error":"unknown action"}\n'
+	;;
+esac

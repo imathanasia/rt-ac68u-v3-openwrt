@@ -1,15 +1,19 @@
 # What this box does
 
-OpenWrt homelab build for the ASUS RT-AC68U V3 (BCM47094, 2× BCM4360 AC-PHY).
+OpenWrt 25.12 homelab build for the ASUS RT-AC68U V3 (BCM47094, 2× BCM4360 AC-PHY). It boots as a
+router at `192.168.1.1` with DHCP, DNS filtering and both APs already running.
 
-- **Ad blocking** for the whole LAN: AdGuard Home on :53 → DoH upstream, per-device stats.
-- **Remote access**: Tailscale (off until a node key exists), WireGuard, OpenVPN, ocserv.
-- **Traffic shaping**: SQM/cake on the uplink.
-- **Storage**: ksmbd SMB3 share, aria2 on a hot-plugged disk, smartmontools.
-- **Visibility**: nlbwmon per device, vnstat2 totals, collectd graphs, speedtest-go.
-- **Peripherals**: ser2net, p910nd print server, usbip, WoL/UPnP.
-- **Guard rails**: banip, watchcat, mwan3 failover, wifischedule.
-- **Wi-Fi on demand**: nothing is transmitted until `wifi-radio on`; `off` stops the APs
-  again. The b43 AC-PHY driver stays loaded, the AP interfaces do not exist while off.
-- **In-router page**: Services → ★ RT-AC68U — hardware, femctrl 6, service states, recovery
-  steps, first-5-minutes checklist, and a Wi-Fi QR when a radio is on.
+- **Router and DHCP** — LAN `192.168.1.1/24`, leases `100–249` for 12 h, WAN DHCP client.
+- **Ad blocking** — AdGuard Home on `127.0.0.1:5353` (web `:3000`) with a Quad9 DoH upstream,
+  AdGuard filter on, per-device stats; dnsmasq on `:53` forwards to it with a fallback upstream.
+- **Wi-Fi from the first boot** — `AC68U-V3-5G` ch 36 VHT80 and `AC68U-V3-2G` ch 1 HT20, WPA2,
+  country PL. `wifi-radio off` stops both if you need them silent; `wifi-radio on` restores them.
+- **Remote access** — Tailscale (off until a node key exists), WireGuard, OpenVPN, ocserv.
+- **Traffic shaping** — SQM/cake on the uplink.
+- **Storage** — ksmbd SMB3 share, aria2 on a hot-plugged disk, smartmontools.
+- **Visibility** — nlbwmon per device, vnstat2 totals, collectd graphs, speedtest-go.
+- **Peripherals** — ser2net, p910nd print server, usbip, WoL/UPnP.
+- **Guard rails** — banip, watchcat, mwan3 failover, wifischedule.
+- **In-router page** — *Services → ★ Router project* embeds `/router.html`: live temperature,
+  load, RAM, uptime, clients, both radios, recovery notes, ping/diag tools and QR codes for both
+  SSIDs. The page is also available directly at `/router.html`.

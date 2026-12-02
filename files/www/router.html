@@ -1,80 +1,184 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Router · OpenWrt</title>
+<title>ASUS RT-AC68U V3 · OpenWrt 25.12 build</title>
 <style>
-:root{--bg:#0b0f16;--panel:#131a24;--line:#233043;--txt:#e6edf3;--mut:#8b98a9;--acc:#58a6ff;--grn:#3fb950;--amb:#d29922}
+:root{--bg:#0b0f16;--panel:#131a24;--line:#233043;--txt:#e6edf3;--mut:#8b98a9;--acc:#58a6ff;--grn:#3fb950;--amb:#d29922;--pur:#bc8cff}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1100px 380px at 15% -10%,#12325a33,transparent),var(--bg);color:var(--txt);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.w{max-width:960px;margin:0 auto;padding:30px 20px 60px}
-h1{font-size:26px;margin:0 0 4px}h1 small{display:block;color:var(--mut);font-size:13px;font-weight:400;margin-top:4px}
-.badges{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 22px}
+body{margin:0;background:radial-gradient(1200px 400px at 15% -10%,#12325a33,transparent),var(--bg);color:var(--txt);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:34px 22px 60px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:27px;margin:0}h1 small{display:block;font-size:13.5px;color:var(--mut);font-weight:400;margin-top:4px}
+.badges{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 26px}
 .b{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px;color:var(--mut)}
 .b.g{color:var(--grn);border-color:#1f4a2b}.b.a{color:var(--amb);border-color:#57430f}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:11px}
-a.card{display:flex;gap:11px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--txt);text-decoration:none;transition:.15s}
-a.card:hover{border-color:#3d6ea8;background:#16202c}
-a.card b{display:block;font-size:14.5px;font-weight:600}
-a.card span{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
-.note{background:#101722;border:1px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--mut);font-size:13.5px;margin-top:22px}
-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}
-th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line)}
-th{color:var(--mut);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
-code{background:#0a0f16;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
 h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.7px;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:11px}
+a.card,div.card{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--txt)}
+a.card:hover{border-color:#3d6ea8;background:#16202c;text-decoration:none}
+a.card svg,div.card svg{flex:0 0 22px;margin-top:1px}
+a.card b,div.card b,div.wcard b{display:block;font-size:14.5px;font-weight:600}
+a.card span,div.card span,div.wcard span{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.note{background:#101722;border:1px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--mut);font-size:13.5px;margin-top:26px}
+code{background:#0a0f16;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
+.f{margin-top:26px;color:#5c6878;font-size:12px}
+.hero{display:block;margin:0 0 18px}
+.hero img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
+svg.i{stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.c1{color:var(--acc)}.c2{color:var(--grn)}.c3{color:var(--pur)}.c4{color:var(--amb)}.c5{color:#39c5cf}
+button.go{background:#1f6feb;color:#fff;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+button.go:active{transform:translateY(1px)}button.go[disabled]{background:#1f6feb55;cursor:default}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 6px}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.tile span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.tile b{font-size:19px;font-weight:600;line-height:1.25}
+.tile i{font-style:normal;font-size:11px;color:var(--mut);margin-left:2px}
+.tile.ok b{color:var(--grn)}.tile.bad b{color:#f85149}
+.wcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.wcard span{overflow-wrap:anywhere}
+img.qr{display:block;width:150px;height:150px;margin-top:10px;background:#fff;border-radius:8px;padding:4px}
+#tout{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--mut);white-space:pre-wrap;margin-top:6px;flex:1 1 100%}
+#devs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head><body><div class="w">
-<h1 id="h1">Router <small>OpenWrt 25.12 · b43-next AC-PHY</small></h1>
-<div class="badges" id="badges"></div>
 
+<h1>ASUS RT-AC68U V3 <small>OpenWrt 25.12 · Linux 6.18 · b43 AC-PHY</small></h1>
+<a class="hero" href="/router.html" aria-label="ASUS RT-AC68U V3 running OpenWrt">
+<img src="/router-logo.svg" alt="ASUS RT-AC68U V3 — OpenWrt 25.12 — BCM47094, ARM Cortex-A9, 2× BCM43602">
+</a>
+
+<div class="tiles">
+<div class="tile"><span>temp</span><b id="t-temp">–</b><i>°C</i></div>
+<div class="tile"><span>load 1m</span><b id="t-load">–</b></div>
+<div class="tile"><span>RAM free</span><b id="t-ram">–</b><i>MB</i></div>
+<div class="tile"><span>uptime</span><b id="t-up">–</b></div>
+<div class="tile"><span>wifi clients</span><b id="t-sta">–</b></div>
+<div class="tile"><span>neighbours</span><b id="t-neigh">–</b></div>
+<div class="tile"><span>packages</span><b id="t-pkgs">–</b></div>
+<div class="tile" id="tile-wan"><span>WAN</span><b id="t-wan">–</b></div>
+</div>
+
+<div class="badges">
+<span class="b g">pre-configured</span><span class="b g">recovery-flashable</span>
+<span class="b">Router mode: <span id="lanip">192.168.1.1</span></span>
+<span class="b">DNS: AdGuard → Quad9 DoH</span>
+<span class="b">Wi-Fi: 2× BCM4360, on by default</span>
+<span class="b a">no HW NAT offload</span>
+</div>
+
+<h2>Router</h2>
 <div class="grid">
-<a class="card" href="/cgi-bin/luci/admin/services/router"><b>Router project</b><span>model, services, quick start</span></a>
-<a class="card" href="/cgi-bin/luci/admin/status/overview"><b>Overview</b><span>uptime, memory, clients</span></a>
-<a class="card" href="/cgi-bin/luci/admin/network/wireless"><b>Wireless</b><span>radios, channels, country</span></a>
-<a class="card" href="/cgi-bin/luci/admin/network/network"><b>Network</b><span>interfaces, LAN, routes</span></a>
-<a class="card" href="/cgi-bin/luci/admin/system/system"><b>System</b><span>hostname, time, logs</span></a>
+<a class="card" href="/cgi-bin/luci/"><svg viewBox="0 0 24 24" class="i c1" width="22" height="22"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 6.5h.01M10 6.5h.01"/></svg><b>LuCI</b><span>the main web UI</span></a>
+<a class="card" href="/cgi-bin/luci/admin/status/overview"><svg viewBox="0 0 24 24" class="i c2" width="22" height="22"><path d="M4 19V9M9 19V5M14 19v-7M19 19v-4"/></svg><b>Overview</b><span>system and realtime graphs</span></a>
+<a class="card" href="/cgi-bin/luci/admin/network/wireless"><svg viewBox="0 0 24 24" class="i c1" width="22" height="22"><path d="M3.5 9a13 13 0 0 1 17 0"/><path d="M6.5 12.5a8.5 8.5 0 0 1 11 0"/><path d="M9.5 16a4.5 4.5 0 0 1 5 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg><b>Wi-Fi</b><span>AC68U-V3-2G · AC68U-V3-5G</span></a>
+<a class="card" href="/cgi-bin/luci/admin/network/network"><svg viewBox="0 0 24 24" class="i c3" width="22" height="22"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M7 14h4"/></svg><b>Network</b><span>LAN 192.168.1.1, WAN DHCP</span></a>
+<a class="card" href="/cgi-bin/luci/admin/system/system"><svg viewBox="0 0 24 24" class="i c4" width="22" height="22"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6M12 9v6"/></svg><b>System</b><span>hostname, time, logs</span></a>
 </div>
 
-<h2>Live status</h2>
-<div class="note" id="live">loading…</div>
+<h2>Services</h2>
+<div class="grid">
+<a class="card" href="#" id="adg"><svg viewBox="0 0 24 24" class="i c2" width="22" height="22"><path d="M12 3l7 3v5.5c0 4.4-3 7.6-7 9.5-4-1.9-7-5.1-7-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><b>AdGuard Home</b><span>DNS filtering, :3000</span></a>
+<a class="card" href="/cgi-bin/luci/admin/services/tailscale"><svg viewBox="0 0 24 24" class="i c3" width="22" height="22"><circle cx="8" cy="8" r="2.2"/><circle cx="16" cy="16" r="2.2"/><circle cx="16" cy="8" r="2.2"/><path d="M10.2 8h3.6M8.8 10l5.4 4.2"/></svg><b>Tailscale</b><span>off until it has a node key</span></a>
+<a class="card" href="/cgi-bin/luci/admin/status/wireguard"><svg viewBox="0 0 24 24" class="i c5" width="22" height="22"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="3"/></svg><b>WireGuard</b><span>peer / server</span></a>
+<a class="card" href="/cgi-bin/luci/admin/network/sqm"><svg viewBox="0 0 24 24" class="i c4" width="22" height="22"><path d="M4 12h4l2-5 3 10 2-5h5"/></svg><b>SQM / cake</b><span>bufferbloat control</span></a>
+<a class="card" href="/cgi-bin/luci/admin/services/ksmbd"><svg viewBox="0 0 24 24" class="i c1" width="22" height="22"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M7 10h4M7 13h7"/></svg><b>SMB share</b><span>ksmbd, USB storage</span></a>
+<a class="card" href="/cgi-bin/luci/admin/services/ttyd"><svg viewBox="0 0 24 24" class="i c3" width="22" height="22"><rect x="3" y="4.5" width="18" height="14" rx="2"/><path d="M7 9.5l2.5 2.5L7 14.5M12.5 15H17"/></svg><b>Terminal</b><span>ttyd in the browser</span></a>
+</div>
 
-<h2>Notes</h2>
+<h2>Tools</h2>
+<div class="grid">
+<div class="card"><svg viewBox="0 0 24 24" class="i c2" width="22" height="22"><path d="M4 12h3l2-5 3 10 2-5h6"/></svg>
+<b>Ping test</b><span>4 packets to 1.1.1.1, latency and loss</span>
+<button class="go" id="ping">run</button><div id="tout"></div></div>
+<div class="card"><svg viewBox="0 0 24 24" class="i c1" width="22" height="22"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+<b>Diagnostics</b><span>release, addresses, routes, radios, log tail — copies to clipboard</span>
+<button class="go" id="diag">copy</button></div>
+<div class="card"><svg viewBox="0 0 24 24" class="i c4" width="22" height="22"><path d="M3.5 9a13 13 0 0 1 17 0"/><path d="M6.5 12.5a8.5 8.5 0 0 1 11 0"/><circle cx="12" cy="19" r="1.1" fill="currentColor" stroke="none"/></svg>
+<b>Restart Wi-Fi</b><span>both radios are on by default; reload reconnects clients</span>
+<button class="go" id="wr">restart</button></div>
+</div>
+
+<h2>Wi-Fi</h2>
+<div class="grid" id="radios"></div>
+
+<h2>Connect</h2>
+<div class="grid">
+<div class="wcard"><b>AC68U-V3-5G</b><span>WPA2 · ch 36 · VHT80</span>
+<img class="qr" src="/qr0.png" alt="QR for AC68U-V3-5G" loading="lazy"></div>
+<div class="wcard"><b>AC68U-V3-2G</b><span>WPA2 · ch 1 · HT20</span>
+<img class="qr" src="/qr1.png" alt="QR for AC68U-V3-2G" loading="lazy"></div>
+</div>
+
+<h2>Devices</h2>
+<div class="grid">
+<div class="wcard" style="grid-column:1/-1"><b>Neighbours</b><span>ARP table, refreshed every 5 s</span>
+<div id="devs" style="margin-top:8px;font-size:11.5px;color:var(--mut);display:grid;grid-template-columns:150px 1fr;gap:3px 16px;font-family:ui-monospace,Menlo,monospace"></div></div>
+</div>
+
 <div class="note">
-<b>Wi-Fi</b> uses the out-of-tree <code>b43-next</code> AC-PHY driver. Settings live in
-<code>/etc/router-wifi.conf</code>; apply them with
-<code>/etc/init.d/router-wifi restart</code>. Radios stay off until
-<code>wifi-radio on</code>, so nothing is transmitted by default.<br><br>
-<b>Interrupt affinity</b> is set by <code>/etc/init.d/router-irq</code>: Ethernet and the 2.4 GHz
-radio on CPU1, the 5 GHz radio on CPU0. Without it both radios and Ethernet share CPU0 and the
-2.4 GHz receive ring can overflow under 5 GHz load.<br><br>
-<b>LAN address and recovery</b> differ per board; the <a href="/cgi-bin/luci/admin/services/router">router
-project page</a> shows this unit's address, MAC/CFE notes and the serial + TFTP recovery steps.
+<b>Flashing / reverting:</b> use ASUS recovery mode (hold <b>Reset</b> while powering on until the Power LED
+blinks slowly; PC at <code>192.168.1.10/24</code>) with the ASUS Firmware Restoration utility or
+<code>curl -T firmware.trx tftp://192.168.1.1/</code>. Clear NVRAM with the WPS button when coming from
+another firmware. There is no sysupgrade image for this board; every update is a <code>.trx</code> written
+from recovery.
 </div>
+
+<p class="f">Project and packaging by <b>imathanasia</b> — <code>https://github.com/imathanasia/rt-ac68u-v3-openwrt</code>.
+Served locally by uhttpd from <code>/www/router.html</code>. On this image: <code>root / ac68u-admin</code> (SSH and LuCI),
+AdGuard <code>admin / ac68u-admin</code>, Wi-Fi <code>ac68u-change-me-now</code> — change all three after flashing.</p>
 </div>
 <script>
-function b(t,c){var d=document.createElement('div');d.className='b'+(c?' '+c:'');d.textContent=t;document.getElementById('badges').appendChild(d)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function fmt(s){s=Number(s)||0;var u=['B','KiB','MiB','GiB','TiB'],i=0;while(s>=1024&&i<u.length-1){s/=1024;i++}return (i?s.toFixed(1):s)+' '+u[i]}
-function up(s){var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+'d ':'')+h+'h '+m+'m'}
-fetch('/cgi-bin/router-status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-  if(j.model){document.getElementById('h1').innerHTML=esc(j.model)+' <small>OpenWrt · b43-next AC-PHY</small>'}
-  b(j.model||'router','g');b('up '+up(j.uptime_s));b('load '+esc(j.load));b('RAM free '+j.mem_available_mib+' MiB');
-  (j.temps||[]).forEach(function(t){b(t.zone+' '+t.celsius+'°C')});
-  var h='';
-  if((j.wifi||[]).length){
-    h+='<table><tr><th>radio</th><th>band</th><th>channel</th><th>width</th><th>mode</th><th>tx</th><th>ssid</th></tr>';
-    j.wifi.forEach(function(w){h+='<tr><td>'+esc(w.ifname||w.phy)+'</td><td>'+esc(w.band)+' GHz</td><td>'+esc(w.channel||'-')+'</td><td>'+esc(w.width||'-')+'</td><td>'+esc(w.mode==='Master'?'AP':(w.mode||'-'))+'</td><td>'+esc(w.txpower||'-')+'</td><td>'+esc(w.ssid||'-')+'</td></tr>'});
-    h+='</table>';
-  }else{
-    h+='<div>Radios are off.</div>';
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function fmtUp(s){var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+'d '+h+'h':(h?h+'h '+m+'m':m+'m')}
+  function radios(list){
+    var h=$('radios'); if(!h) return;
+    if(!list||!list.length){h.innerHTML='<div class="card"><b>no radios reported</b></div>';return}
+    h.innerHTML=list.map(function(r){
+      return '<div class="wcard"><b>'+r.ssid+'</b>'
+        +'<span>'+r.if+' · channel '+r.ch+'</span>'
+        +'<span style="margin-top:6px;color:'+(r.sta>0?'#3fb950':'#8b98a9')+'">'+r.sta+' client'+(r.sta===1?'':'s')+'</span></div>';
+    }).join('');
   }
-  h+='<table><tr><th>interface</th><th>state</th><th>rx</th><th>tx</th></tr>';
-  (j.ifs||[]).forEach(function(i){h+='<tr><td>'+esc(i.name)+'</td><td>'+esc(i.state)+'</td><td>'+fmt(i.rx)+'</td><td>'+fmt(i.tx)+'</td></tr>'});
-  h+='</table>';
-  if((j.storage||[]).length){
-    h+='<table><tr><th>block device</th><th>size</th></tr>';
-    j.storage.forEach(function(s){h+='<tr><td>'+esc(s.name)+'</td><td>'+fmt(s.size_bytes*512)+'</td></tr>'});
-    h+='</table>';
+  function devs(list){
+    var h=$('devs'); if(!h) return;
+    if(!list||!list.length){h.textContent='none';return}
+    var mask=new URLSearchParams(location.search).has('redact');
+    h.innerHTML=list.map(function(c){
+      var mac=mask?'••:••:••:••:••:••':c.mac;
+      return '<span>'+c.ip+'</span><span style="color:#5c6878">'+mac+'</span>';
+    }).join('');
   }
-  document.getElementById('live').innerHTML=h;
-}).catch(function(e){document.getElementById('live').textContent='status unavailable: '+e});
-</script></body></html>
+  function pull(){fetch('/cgi-bin/router?stat',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    $('t-temp').textContent=j.temp; $('t-load').textContent=j.load;
+    $('t-ram').textContent=j.mem.available; $('t-up').textContent=fmtUp(j.uptime);
+    $('t-sta').textContent=j.stations; $('t-neigh').textContent=j.neigh;
+    $('t-wan').textContent=j.wan; var pk=$('t-pkgs'); if(pk&&j.pkgs) pk.textContent=j.pkgs;
+    $('tile-wan').className='tile '+(j.wan==='up'?'ok':'bad');
+    radios(j.radios); devs(j.clients);
+    var a=$('adg'); if(a) a.href=location.protocol+'//'+location.hostname+':3000/';
+  }).catch(function(){})}
+  pull(); setInterval(pull,5000);
+  var w=$('wr'); if(w) w.addEventListener('click',function(){
+    w.disabled=true; w.textContent='restarting…';
+    fetch('/cgi-bin/router?wifi-reload',{cache:'no-store'}).catch(function(){}).then(function(){
+      setTimeout(function(){w.disabled=false;w.textContent='restart'},9000);
+    });
+  });
+  var p=$('ping'); if(p) p.addEventListener('click',function(){
+    p.disabled=true;$('tout').textContent='pinging…';
+    fetch('/cgi-bin/router?ping',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+      $('tout').textContent=j.summary||(j.ok?'ok':'no reply');p.disabled=false;
+    }).catch(function(){$('tout').textContent='failed';p.disabled=false});
+  });
+  var d=$('diag'); if(d) d.addEventListener('click',function(){
+    d.disabled=true;
+    fetch('/cgi-bin/router?diag',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+      if(navigator.clipboard) return navigator.clipboard.writeText(t);
+      var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();
+    }).then(function(){d.textContent='copied';setTimeout(function(){d.textContent='copy';d.disabled=false},1600)})
+      .catch(function(){d.textContent='copy failed';d.disabled=false});
+  });
+})();
+</script>
+</body></html>

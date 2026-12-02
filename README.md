@@ -2,7 +2,7 @@
 
 # ASUS RT-AC68U V3 — a 2012 router running a 2026 homelab stack
 
-**Project and packaging: [@ImAthanasia](https://github.com/ImAthanasia).**
+**Project and packaging: [imathanasia](https://github.com/imathanasia).**
 
 <p>
 <img src="images/badges/openwrt.svg" alt="OpenWrt 25.12"> <img src="images/badges/kernel.svg" alt="kernel 6.18">
@@ -11,37 +11,60 @@
 </p>
 
 This is a 1 GHz Cortex-A9 with 256 MB of RAM and 128 MB of NAND — the kind of box that shipped with
-Linux 2.6 and a web UI with three tabs. On this image it is a DNS-level ad blocker for the whole
-house, a zero-port remote-access node, a VPN server, a traffic shaper, a SMB3 file server, a
-download station, and a per-device traffic accountant — with an open-source **b43 AC-PHY** driver
-for both BCM4360 radios and a project page inside LuCI that shows what the box is doing.
-
-Nothing here is emulated or "demo": every number on the page is read from this unit through ubus,
-and every package was built for it.
+Linux 2.6 and a web UI with three tabs. The current image boots as a normal router: LAN `192.168.1.1/24`,
+DHCP server on, WAN as a DHCP client, both BCM4360 radios broadcasting, and AdGuard Home filtering DNS.
+Nothing here is emulated or "demo": every number on the built-in page is read from the running unit, and
+every package was built for this board.
 
 ## What this image gives you
 
-- **Ad blocking for every device** — AdGuard Home on port 53, DoH upstream, per-client stats.
+- **Ad blocking for every device** — AdGuard Home on `127.0.0.1:5353`, Quad9 DoH upstream; dnsmasq
+  on `:53` forwards to it and falls back to `9.9.9.9` if it is down.
+- **A working router out of the box** — LAN `192.168.1.1/24`, DHCP `100–249` with 12 h leases,
+  WAN DHCP client. No second router is required.
+- **Wi-Fi on at boot** — `AC68U-V3-2G` (ch 1, HT20) and `AC68U-V3-5G` (ch 36, VHT80), WPA2,
+  country PL; both bridged to LAN.
 - **Remote access without ports** — Tailscale (off until it has a node key), WireGuard, OpenVPN, ocserv.
 - **Calls stay smooth** — SQM/cake shaping on the uplink.
 - **Storage** — ksmbd SMB3 shares, aria2 downloads onto a hot-plugged disk, smartmontools.
 - **Visibility** — nlbwmon per device, vnstat totals, collectd graphs, speedtest-go.
 - **Peripherals** — ser2net, p910nd print server, usbip, WoL/UPnP.
 - **Guard rails** — banip, watchcat, mwan3 failover, Wi-Fi schedule.
-- **Wi-Fi on demand** — `wifi-radio on|off|status`; at boot nothing is transmitted.
-- **A real project page** — *Services → ★ RT-AC68U*: radio state, hardware (femctrl 6, PHY table
-  0x0a capture), service states, recovery steps, quick start, and a Wi-Fi QR when a radio is on.
-- **Branding you can see** — version string, DTS model and a footer badge on every LuCI page.
+- **A real project page** — *Services → ★ Router project*: live temperature, load, RAM, uptime,
+  clients, radio state, hardware notes, recovery steps, and QR codes for both SSIDs.
+- **Branding you can see** — GitHub-accredited version strings, model name and a footer badge on
+  every LuCI page.
+
+## What is already configured
+
+All of this is applied on first boot by `/etc/uci-defaults`; nothing needs a terminal.
+
+| Area | What you get |
+|---|---|
+| **Router mode** | LAN `192.168.1.1/24`, DHCP server on (`100–249`, 12 h), WAN DHCP client |
+| **Wi-Fi** | `AC68U-V3-2G` ch 1 HT20 and `AC68U-V3-5G` ch 36 VHT80, WPA2-PSK, country PL, on by default |
+| **DNS / adblock** | AdGuard Home (`127.0.0.1:5353`, web `:3000`, AdGuard filter on, Quad9 DoH); dnsmasq forwards to it |
+| **VPN** | Tailscale (+LuCI), WireGuard (+LuCI), OpenVPN client/server, ocserv |
+| **QoS** | SQM / cake |
+| **Stats** | collectd RRD graphs, nlbwmon per device, vnstat totals, web terminal (ttyd) |
+| **Storage** | ksmbd SMB3, ext4 automount, SMART, aria2 |
+| **Ops** | banip, watchcat, mwan3, udpxy, mosquitto, USB tethering fallback |
+| **Project page** | *Services → ★ Router project* opens `/router.html` with live status via `/cgi-bin/router` |
+| **Hygiene** | baked root and AdGuard passwords, logs capped in RAM |
 
 ## Why this is more than "another router image"
 
 - **AC-PHY b43**: the open driver for BCM4360 (d11 rev 42) with both radios working on a
   BCM47094 — no proprietary `wl` blob, no half-broken 2.4 GHz.
-- **It runs the modern stack on 256 MB**: AdGuard Home + Tailscale + WireGuard + SQM + ksmbd +
-  aria2 + collectd at ~200 MB RAM used.
-- **It does not transmit unless asked**: radios off by default, and the page says so.
+- **It runs the modern stack on 256 MB**: AdGuard Home + Tailscale + WireGuard + SQM + ksmbd + aria2.
+- **It is ready on first boot**: DHCP, DNS filtering and both APs are already on, so it works as a
+  standalone router without another device upstream.
 - **It documents itself**: the built-in page, `docs/discoveries.md`, and the PHY read-back data
   published upstream in [aleferri/b43-ac-wip#50](https://github.com/aleferri/b43-ac-wip/issues/50).
+
+## Screenshots
+
+Captured from a running unit with headless Chromium. All files are in [`images/`](images/).
 
 <p align="center">
 <img src="images/luci-overview.png" alt="LuCI overview" width="420">
@@ -61,6 +84,20 @@ More in [`images/`](images/) — login, statistics, nlbwmon, SQM, wireless, AdGu
 | Ethernet | 4× GbE LAN + 1× GbE WAN (BCM53011) |
 | USB | 1× USB 3.0 + 1× USB 2.0 |
 
+## Builds
+
+| Build | What changed |
+|---|---|
+| **v1.5** (current) | Router mode by default (LAN `192.168.1.1`, DHCP on, WAN DHCP), Wi-Fi and AdGuard on, GitHub branding in firmware/model strings, crafted `/router.html` page with live status via CGI. |
+| v3.1 / v3 | Internal builds: LuCI theme fix, project page, branding; radios were opt-in then. |
+| v2 | Homelab package set, authenticated LuCI page; radios opt-in. |
+| v1 | First hardware-validated AC-PHY image. |
+
+Download the current `.trx` from the
+**[v1.5 release](https://github.com/imathanasia/rt-ac68u-v3-openwrt/releases/tag/v1.5)** (also
+mirrored in [`serve/`](serve/)). Checksums are in `SHA256SUMS`; the built image SHA-256 is
+`e601df4aab99f781f1d1e576a7f22b1d694de9769c11f44b777e06dca6c1ad14`.
+
 ## Build
 
 ```sh
@@ -68,8 +105,13 @@ More in [`images/`](images/) — login, statistics, nlbwmon, SQM, wireless, AdGu
 CFG=config/config.acphy ./scripts/build.sh   # the plain AC-PHY image
 ```
 
+The script clones the pinned flatstik `b43-ac-phy` tree when needed, checks out commit `25058cf7`,
+updates feeds, applies the unpack and LuCI footer patches, copies `files/` into the image tree,
+scrubs stale DNS rc.d links, builds with `make -j$(nproc)`, asserts the `RT-AC68U` model string in
+the TRX trailer, and prints the SHA-256.
+
 Source: OpenWrt 25.12 + flatstik/AC66U_B1 branch `b43-ac-phy` @ `25058cf7`, kernel 6.18.60,
-b43 AC-PHY. Artifact: `bin/targets/bcm53xx/generic/openwrt-bcm53xx-generic-asus_rt-ac68u-v3-squashfs.trx`.
+b43 AC-PHY. Artifact: `bin/targets/bcm53xx/generic/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`.
 Build notes and traps in [`docs/build.md`](docs/build.md) and [`docs/discoveries.md`](docs/discoveries.md).
 
 ## Flash and recover
@@ -78,8 +120,8 @@ There is **no sysupgrade image** for this board; every install or update is a `.
 recovery:
 
 1. Power off, hold **reset**, power on, release when the power LED blinks slowly.
-2. Open `http://192.168.1.1/` and upload the `.trx` — or use ASUS **Firmware Restoration** with
-   the same file.
+2. Set your PC to `192.168.1.10/24`, open `http://192.168.1.1/` and upload the `.trx` — or use ASUS
+   **Firmware Restoration** with the same file, or `curl -T firmware.trx tftp://192.168.1.1/`.
 3. **Clear NVRAM** when coming from another firmware: power off, hold **WPS**, power on, keep
    held ~10 s.
 
@@ -87,10 +129,23 @@ recovery:
 
 | | |
 |---|---|
-| Address | `192.168.1.200` (AP mode, upstream `192.168.1.1`, DHCP off) |
-| Login | `root` / `changeme` — change it with `passwd` |
-| Radios | off; `wifi-radio on` when you want Wi-Fi |
-| Page | *Services → ★ Router project* (`/cgi-bin/luci/admin/services/router`; the old `rtac68u` path redirects) |
+| Address | `192.168.1.1` (router mode, DHCP on, WAN DHCP) |
+| Login | `root` / `ac68u-admin` — change it with `passwd` |
+| Wi-Fi | `AC68U-V3-5G` and `AC68U-V3-2G`, key `ac68u-change-me-now` |
+| AdGuard | `admin` / `ac68u-admin` at `http://192.168.1.1:3000/` |
+| Page | *Services → ★ Router project* (`/cgi-bin/luci/admin/services/router`, embeds `/router.html`) |
+
+## Credentials
+
+| | user | password |
+|---|---|---|
+| SSH / LuCI | `root` | `ac68u-admin` |
+| AdGuard Home | `admin` | `ac68u-admin` |
+| Wi-Fi (both SSIDs) | — | `ac68u-change-me-now` |
+
+Change all three after flashing: `passwd`, AdGuard → *Settings*, and the wireless config on the
+*Network → Wireless* page. The root hash is set by `90-rootpass.sh`, the AdGuard hash lives in
+`files/etc/adguardhome/adguardhome.yaml`.
 
 ## Documentation
 
@@ -101,7 +156,7 @@ recovery:
 
 ## Versioning
 
-GitHub releases start at **v1.0**; the internal build trail (v1 AC-PHY image, v2 homelab packages,
+Releases continue from **v1.5**; the internal build trail (v1 AC-PHY image, v2 homelab packages,
 v3 page/branding) is kept in [`CHANGELOG.md`](CHANGELOG.md). Firmware images live in **Releases**;
 the tree carries checksums only.
 

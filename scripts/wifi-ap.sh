@@ -3,8 +3,8 @@
 # Usage: sh wifi-ap.sh [SSID] [PASSWORD]
 # Run after boot when `iw dev` shows the radios.
 set -eu
-SSID=${1:-OpenWrt}
-KEY=${2:-change-me-now}
+SSID=${1:-AC68U-V3}
+KEY=${2:-ac68u-change-me-now}
 
 [ -f /etc/config/wireless ] || wifi config
 

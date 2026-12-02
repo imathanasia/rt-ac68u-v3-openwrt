@@ -6,18 +6,18 @@
   AC‑PHY rev 1, radio `0x2069` rev 4, **no `-95`**.
 - The image configures the APs itself on first boot:
   `AC68U-V3-2G` channel 1 / HT20 / 20 dBm, `AC68U-V3-5G` channel 36 / VHT80 / 23 dBm.
-- LuCI: login + overview HTTP 200. Dashboard `http://192.168.1.200/router.html` HTTP 200 (legacy `/ac68u.html` redirects).
+- LuCI: login + overview HTTP 200. Dashboard `http://192.168.1.1/router.html` HTTP 200 (legacy `/ac68u.html` redirects).
 - Interrupt pinning active: eth0 + 2.4 GHz radio on CPU1, 5 GHz radio on CPU0.
 - DNS: dnsmasq → AdGuard Home (191k filter rules) → Quad9 DoH.
 
 ## Remaining: client throughput and contention
 
-From a laptop/phone joined to `<SSID>-2G` and `<SSID>-5G` (default key `change-me-now`,
+From a laptop/phone joined to `<SSID>-2G` and `<SSID>-5G` (default key `ac68u-change-me-now`,
 change it first in `/etc/router-wifi.conf`):
 
 ```sh
-iperf3 -c 192.168.1.200 -P 4      # client -> router
-iperf3 -c 192.168.1.200 -P 4 -R   # router -> client
+iperf3 -c 192.168.1.1 -P 4      # client -> router
+iperf3 -c 192.168.1.1 -P 4 -R   # router -> client
 ```
 
 Reference from the same driver on other boards: 2.4 GHz HT20 ≈ 140/160, 5 GHz VHT80

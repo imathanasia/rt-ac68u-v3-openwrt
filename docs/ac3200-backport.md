@@ -8,8 +8,8 @@ Things from this pass worth bringing back, in order of value:
    "★ … project" link on every LuCI page; theme-independent, one file.
 3. **Branding helper**: `etc/uci-defaults/91-branding.sh` writes both `DISTRIB_DESCRIPTION`
    and `os-release PRETTY_NAME`, so version/model show up in the SSH banner and ubus too.
-4. **Baked default password + page note** (`changeme`, "change with passwd") so a fresh image
-   is reachable without a console.
+4. **Baked default password + page note** (`ac68u-admin` here; `ac3200-admin` on that repo) so a
+   fresh image is reachable without a console.
 5. **Screenshot script** (`scripts/screenshots.sh`) with fixed viewport/scale and the same
    file names, so both repos' `images/` stay comparable.
 6. **Docs layout** (`discoveries.md`, `limitations.md`, `optional-packages.md`) and the

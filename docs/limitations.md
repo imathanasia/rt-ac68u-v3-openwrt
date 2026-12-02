@@ -1,15 +1,16 @@
 # Limitations
 
-- **AP mode by default**: LAN 192.168.1.200, upstream 192.168.1.1, DHCP off. To make it a
-  router: `uci set network.lan.proto=dhcp; uci delete network.lan.gateway;
-  uci delete network.lan.dns; uci set dhcp.lan.ignore=0; uci commit; reboot`.
+- **Router mode by default**: LAN `192.168.1.1/24`, DHCP on, WAN DHCP client. To put it behind
+  another router instead, set `network.wan.proto=dhcp`, give LAN a different subnet and turn
+  `dhcp.lan.ignore` on; commit and restart `network`.
 - **No sysupgrade image** for bcm53xx/ASUS: updates are flashed from the CFE recovery page
   (power off, hold reset, power on, `http://192.168.1.1/`).
-- **Radios are off by default** and the image is 52 MB; a fresh flash plus the first boot
-  takes about three minutes before LuCI answers.
 - **AC-PHY Wi-Fi** is open-source b43 work, not the vendor driver: 2.4 GHz is HT20 only,
-  5 GHz VHT80 on ch36; 160 MHz and some upper bands are not characterised.
-- **LuCI requires a root password**; the image ships `changeme` so the built-in page can be
-  reached immediately — change it with `passwd`.
-- The page reads status through ubus (`system`, `service`) and only shows service state for
-  AdGuard Home, never its credentials.
+  5 GHz VHT80 on ch36; 160 MHz and some upper bands are not characterised. `no HW NAT offload`.
+- **Radios are on at boot**: if you need a silent room, run `wifi-radio off`; the setting does not
+  survive a reflash, which restores the shipped defaults.
+- **Tailscale is off until configured** with a node key; it does not expose the router by default.
+- **Credentials are baked into the image**: `root / ac68u-admin`, AdGuard `admin / ac68u-admin`,
+  Wi-Fi `ac68u-change-me-now`. Change all three after flashing.
+- **The built-in page** reads status through `/cgi-bin/router` and shows radio and client state;
+  it never prints AdGuard credentials.

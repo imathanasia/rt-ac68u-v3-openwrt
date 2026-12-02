@@ -3,8 +3,8 @@
 # Usage:  router-wifi-ap "MySSID" "my-password" [extra-ssid]
 # Run after boot (the radios appear once the core-rev-42 firmware loads).
 set -eu
-SSID=${1:-OpenWrt}
-KEY=${2:-change-me-now}
+SSID=${1:-AC68U-V3}
+KEY=${2:-ac68u-change-me-now}
 EXTRA=${3:-}
 
 [ -f /etc/config/wireless ] || wifi config

@@ -1,34 +1,46 @@
-# What was repaired and discovered (2026-11-15)
+# What was repaired and discovered
 
 ## Flashing
+
 - The V3 boots DD-WRT's `asus_rt-ac68u` image (same BCM47094 + 2× BCM4360 as the B1).
-- **DD-WRT cannot flash this OpenWrt image**: its `linux` mtd partition is 30 MB and the
-  image is 52 MB. DD-WRT's upgrade page answers "success" and reboots into the *old* firmware.
-  The CFE recovery page (`http://192.168.1.1/`, POST to `/f2.htm`) writes the whole trx at
-  0x1e0000 and works; it reports `Receive file size=` 48 bytes above the file size.
-- The AC-PHY image is an ASUS `HDR0` trx; CFE accepts it directly.
+- DD-WRT cannot flash a large OpenWrt image: its `linux` mtd partition is 30 MB. Its upgrade page
+  can answer "success" and reboot into the *old* firmware. The CFE recovery page
+  (`http://192.168.1.1/`, POST to `/f2.htm`) writes the whole TRX at `0x1e0000` and works; it
+  reports `Receive file size=` 48 bytes above the real size.
+- The AC-PHY image is an ASUS `HDR0` TRX; CFE accepts it directly.
 
-## Build traps hit
-- **Initramfs**: with the homelab packages the initramfs trx exceeds its 32 MiB cap
-  (`trx -m 33554432`). Only the squashfs image is built now
-  (`# CONFIG_TARGET_ROOTFS_INITRAMFS is not set`); the squashfs/asus-trx path is not capped.
-- Package resolution is clean: `make defconfig` selected all added packages on the
+## Build traps
+
+- **Initramfs**: with the homelab packages the initramfs TRX exceeds its 32 MiB cap
+  (`trx -m 33554432`). Only the squashfs image is built
+  (`# CONFIG_TARGET_ROOTFS_INITRAMFS is not set`).
+- Package resolution is clean: `make defconfig` selects the added packages on the pinned
   `b43-ac-phy` tree (feeds: base, packages, luci, routing, telephony).
+- Unpacking as root needs `--no-same-owner`; `patches/0001-unpack-no-same-owner.patch` handles it.
+- The LuCI footer patch targets the `feeds/luci` checkout, not the main tree.
 
-## Runtime repairs
-- **LuCI answered 403** (`x-luci-login-required: yes`) until `root` had a password: an
-  OpenWrt image with an empty root password lets SSH in but LuCI refuses the session.
-  Set it with `passwd`, then restart `rpcd` and `uhttpd`.
-- **Radios off by default** is not enough to be silent: `router-wifi` is disabled and
-  `/etc/uci-defaults/95-wifi-off.sh` forces every `wifi-device` to `disabled=1`.
-  `wifi-radio on|off|status` is the only switch needed.
-- **Tailscale** ran unauthenticated at every boot; now disabled until a node key exists
-  (`/etc/uci-defaults/96-tailscale-off.sh`). AdGuard Home stays on.
+## First boot
+
+- LuCI answered 403 (`x-luci-login-required: yes`) with an empty root password. The image now
+  ships a baked SHA-512 hash for `root / ac68u-admin`, so LuCI is reachable immediately.
+- Radios were originally opt-in: `router-wifi` was disabled and `95-wifi-off.sh` forced
+  `disabled=1` on every `wifi-device`. The current image replaces that with `95-wifi-on.sh`,
+  which enables both radios, sets PL/ch1 HT20 and ch36 VHT80, and enables `router-wifi`.
+- Tailscale still stays off until it has a node key; AdGuard Home is now on by default with its
+  config in `/etc/adguardhome/adguardhome.yaml` (DNS `127.0.0.1:5353`, web `:3000`).
+- The image build auto-enables every init script, so `97-adguard.sh` explicitly disables the old
+  `adguard-hl` helper and enables the packaged `adguardhome` service.
+- DNS defaults: dnsmasq on `:53` forwards to AdGuard and `9.9.9.9` with `noresolv=1`; the old
+  `smartdns` and `https-dns-proxy` packages are no longer selected.
 
 ## Hardware facts confirmed
+
 - femctrl 6 on both radios; table 0x0a and `phyreg 0x040a = 0x0532` read-back captured with
   the wl-mmio-trap and posted to aleferri/b43-ac-wip#50 (see `femctrl6-readback.md`).
+- IRQs for Ethernet and both radios need pinning; without it the 2.4 GHz receive ring can overflow
+  when 5 GHz is busy. `/etc/init.d/router-irq` and irqbalance handle this.
 
 ## Management path
-- The router sits on a separate L2 segment from the LAN, so its UI is reached through a
-  TCP forwarder on the Proxmox host: `8181 -> 192.168.1.200:80`, `2222 -> :22`.
+
+Reach the router directly on its LAN address `192.168.1.1`; no port forwarding or additional
+host is required. The built-in page is at `/router.html` (or *Services → ★ Router project*).

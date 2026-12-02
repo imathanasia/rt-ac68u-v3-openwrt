@@ -8,10 +8,10 @@
   test in both directions.  Prints one paste-able report.
 
   Run it once while connected to AC68U-V3-2G and once to AC68U-V3-5G.
-  The router must be reachable at 192.168.1.200.
+  The router must be reachable at 192.168.1.1.
 
 .PARAMETER Router
-  Router address (default 192.168.1.200).
+  Router address (default 192.168.1.1).
 
 .PARAMETER Label
   Free-text tag shown in the report (e.g. "5G-far-room").
@@ -25,12 +25,12 @@
 .NOTES
   No admin rights needed.  iperf3 is optional; install it with
       choco install iperf3 -y
-  The router runs an iperf3 server on 192.168.1.200:5201.
+  The router runs an iperf3 server on 192.168.1.1:5201.
 #>
 
 [CmdletBinding()]
 param(
-    [string]$Router = "192.168.1.200",
+    [string]$Router = "192.168.1.1",
     [string]$Label = "",
     [int]$Seconds = 10
 )

@@ -10,9 +10,9 @@ commits and rebuild from the package".
 
 # Roadmap and deep-dive findings
 
-State: the image in `broadcom-firmware/ac68u-v3-wifi/` is flashed and validated on the unit
-(both APs, LuCI, AP-mode LAN, IRQ pinning). The items below are the realistic next steps,
-ordered by value. Nothing here is built yet.
+Current state: the v1.5 image boots in router mode (`192.168.1.1`, DHCP on, WAN DHCP), with both
+APs and AdGuard Home on. It has been validated on the unit with LuCI and IRQ pinning. The items
+below are realistic next steps, ordered by value. Nothing here is built yet.
 
 ## A. Driver: rebase the AC-PHY snapshot (highest value, doable)
 
@@ -51,13 +51,15 @@ We want the #26349 path.
 
 | Package | Purpose | Size/risk |
 |---|---|---|
-| `aria2` + `luci-app-aria2` | download manager (Merlin "Download Master" equivalent) | small |
-| `minidlna` + `luci-app-minidlna` | DLNA media server on the USB disk | small |
 | `acme-acmesh` + `luci-app-acme` | Let's Encrypt certs for LuCI/AdGuard | small |
 | `miniupnpd` + `luci-app-upnp` | UPnP/NAT-PMP for consoles and games | small, security trade-off |
 | `tinyproxy` + `luci-app-tinyproxy` | HTTP proxy for the LAN | small |
 | `zerotier` | SD-WAN VPN (CLI/UCI only, no LuCI app in this feed) | medium |
-| `cloudflared` + `luci-app-cloudflared` | DoH proxy / tunnel | ~15–20 MB binary |
+
+Already present: `aria2` (Download Master), ksmbd (Samba), AdGuard Home (DNS filtering). No DLNA
+media server is shipped and none is planned: the USB disk is exposed as an SMB share instead.
+`cloudflared`, `smartdns` and `https-dns-proxy` were removed from the build in favour of AdGuard
+Home's Quad9 DoH upstream.
 
 Not available in these feeds: `luci-app-diskman`, `luci-app-hdd`, `luci-app-nft-qos`,
 `luci-app-zerotier`.
@@ -66,12 +68,12 @@ Not available in these feeds: `luci-app-diskman`, `luci-app-hdd`, `luci-app-nft-
 
 | Merlin / add-on | OpenWrt on this image |
 |---|---|
-| AiProtection (Trend Micro) | AdGuard Home + banip + adblock-fast (already) |
+| AiProtection (Trend Micro) | AdGuard Home + banip (already) |
 | Adaptive QoS | SQM/CAKE (already) |
 | Traffic Analyzer | nlbwmon (already), vnstat2 (already) |
 | VPN Fusion / multiple tunnels | WireGuard + ocserv + mwan3/pbr (already) |
-| Download Master | **add aria2** |
-| Media Server | **add minidlna** |
+| Download Master | aria2 (already) |
+| Media Server | SMB share via ksmbd (already); no DLNA server |
 | Samba share | ksmbd (already) |
 | Let's Encrypt | **add acme** |
 | DDNS | ddns-scripts (already) |
@@ -99,6 +101,6 @@ Not available in these feeds: `luci-app-diskman`, `luci-app-hdd`, `luci-app-nft-
 
 1. Run `WiFiTest.ps1` on both bands (the user has the script); get real throughput numbers.
 2. From those numbers decide: rebase to `c509fb83` (A) and/or `txbf=1` (B).
-3. Add 2–4 packages (C) — aria2, minidlna, acme are the most useful.
+3. Add 2–4 packages (C) — acme, UPnP and zerotier are the most useful.
 4. Guest SSID + firewall zone (B/C).
 5. Rebuild, validate, reflash; keep the wired 25.12 image as fallback.

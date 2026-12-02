@@ -1,17 +1,22 @@
 #!/bin/sh
 # Capture the page set used in README/images (1440x900, 2x scale).
-# usage: ROUTER=http://192.168.1.4:8181 PASS=changeme scripts/screenshots.sh
-# Radios should be ON for the wireless shot: run `wifi-radio on` first, `off` after.
+# usage: ROUTER=http://192.168.1.1 PASS=ac68u-admin scripts/screenshots.sh
+# Radios are on by default, so the wireless shot needs no special setup.
 set -eu
-ROUTER=${ROUTER:-http://192.168.1.4:8181}
+ROUTER=${ROUTER:-http://192.168.1.1}
 USER=${USER:-root}
 PASS=${PASS:?set PASS}
 OUT=${OUT:-images}
-PW=${PW:-/root/projects/flipwatch}
 mkdir -p "$OUT"
-node - "$ROUTER" "$USER" "$PASS" "$OUT" "$PW" <<'JS'
-const [,, base, user, pass, out, pwdir] = process.argv;
-const { chromium } = require(pwdir + '/node_modules/playwright-core');
+node - "$ROUTER" "$USER" "$PASS" "$OUT" <<'JS'
+const [,, base, user, pass, out] = process.argv;
+let chromium;
+try {
+  ({ chromium } = require('playwright-core'));
+} catch (e) {
+  console.error('playwright-core is required: npm install playwright-core, or set NODE_PATH');
+  process.exit(2);
+}
 
 const PAGES = [
   ['/cgi-bin/luci/admin/status/overview',   'luci-overview',   false],
@@ -24,8 +29,8 @@ const PAGES = [
 ];
 
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROME ||
-    '/root/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome' });
+  const opts = process.env.CHROME ? { executablePath: process.env.CHROME } : {};
+  const b = await chromium.launch(opts);
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   const p = await ctx.newPage();
   const fails = [];

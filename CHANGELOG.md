@@ -1,21 +1,23 @@
-## Unreleased — shared-overlay sync
+## v1.5 — pre-configured router image
 
-- Overlay replaced with the board-neutral `router-*` overlay that is now tested on both
-  BCM4709 boards: `router-wifi` (+ `router-wifi.conf`), `router-irq`, `router-status`,
-  `router.html`/`router.js`, `luci-app-router`. This board keeps its `192.168.1.200`
-  AP-mode defaults and `AC68U-V3-*` SSIDs; the 94 alias script still creates the old
-  `ac68u-*` names for existing scripts and bookmarks.
-- New `97-adguard-off.sh`: AdGuard Home no longer starts from the image's rc.d. The build
-  auto-enables every init script, so it is now gated like Wi-Fi and Tailscale and starts only
-  after the binary exists (`adguard-hl enable`). `docs/discoveries.md` explains the mechanism.
-- Footer badge is board-neutral (`router-badge`, "Router project"); the patch is identical in
-  both project repos.
-- Router page text no longer points at a `/root/backups` directory the image does not create.
-- Removed `docs/r7000.md` and `images/r7000/` — R7000 material now lives in
-  `ImAthanasia/netgear-r7000-modern-openwrt`.
-- `screenshots.sh`, `WiFiTest.ps1`, `wifi-test-plan.md` now use the canonical
-  `/admin/services/router` and `/cgi-bin/router-status` paths; `validate.sh` defaults to the
-  shipped v3.1 image and `build.sh` prints whichever AC68U variant was built.
+- **Router mode by default**: LAN `192.168.1.1/24`, no LAN gateway/DNS, WAN DHCP client,
+  DHCP server on (`100–249`, 12 h), dnsmasq forwarding to AdGuard and Quad9.
+- **Wi-Fi on by default**: both b43 AC-PHY radios enabled, `AC68U-V3-2G` (ch 1, HT20) and
+  `AC68U-V3-5G` (ch 36, VHT80), country PL, WPA2 with `ac68u-change-me-now`.
+- **AdGuard Home on by default**: config in `/etc/adguardhome/adguardhome.yaml`, DNS on
+  `127.0.0.1:5353`, web `:3000`, Quad9 DoH and the AdGuard filter enabled; `adguardhome`
+  init enabled, the old `adguard-hl` helper disabled.
+- **Credentials**: root / `ac68u-admin` via a deterministic SHA-512 shadow hash, AdGuard
+  `admin` / `ac68u-admin` via a bcrypt hash — no interactive `passwd` at first boot.
+- **Branding**: GitHub-accredited `DISTRIB_DESCRIPTION`, `PRETTY_NAME`, `OPENWRT_RELEASE`,
+  board model and `/tmp/sysinfo/model`; LuCI pinned to `/luci-static/openwrt.org`.
+- **Crafted page**: `/router.html` with live status through `/cgi-bin/router` (stat, QR for
+  both SSIDs, ping, diag, Wi-Fi reload), embedded in the LuCI project view.
+- **Build hygiene**: pinned source checkout, idempotent patches, stale DNS rc.d links
+  scrubbed from the rootfs, artifact model-string assertion and SHA-256 print.
+- Removed the wrong-brand AC3200 logo assets and lab addresses from docs and scripts.
+
+Entries below describe older builds; current defaults are the v1.5 ones above.
 
 ## v3.1 — page fixes after first-boot review
 
@@ -40,8 +42,7 @@
 - **Branding**: `DISTRIB_DESCRIPTION` and `os-release PRETTY_NAME` become
   `OpenWrt 25.12 (r0-25058cf) · RT-AC68U V3 mod by ImAthanasia`; the DTS model string gains
   `, mod by ImAthanasia`.
-- **Baked default credentials**: `root / changeme` (printed on the page, change with
-  `passwd`).
+- **Baked default credentials**: `root / changeme` in that build (v1.5 ships `ac68u-admin`).
 - `qrencode` added for the Wi-Fi QR. Radios still ship off; the QR only appears when one is on.
 - Docs: `use-cases.md`, `limitations.md`, `optional-packages.md`, `discoveries.md`,
   `r7000-probe-plan.md`, `ac3200-backport.md`; screenshot script under `scripts/`.
