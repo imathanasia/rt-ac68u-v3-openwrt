@@ -93,8 +93,8 @@ setup_wifi() {
 start_service() {
 	# Only the two supported b43 AC-PHY boards are configured here.
 	case "$(cat /tmp/sysinfo/board_name 2>/dev/null)" in
-		asus,rt-ac68u-v3|netgear,r7000) ;;
-		*) return 0 ;;
+		asus,rt-ac68u|asus,rt-ac68u-v3|netgear,r7000) ;;
+		*) logger -t router-wifi "unsupported board: $(cat /tmp/sysinfo/board_name 2>/dev/null)"; return 0 ;;
 	esac
 
 	( wait_for_radios && setup_wifi ) >/dev/null 2>&1 &

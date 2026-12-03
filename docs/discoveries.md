@@ -44,3 +44,52 @@
 
 Reach the router directly on its LAN address `192.168.1.1`; no port forwarding or additional
 host is required. The built-in page is at `/router.html` (or *Services → ★ Router project*).
+
+## First-boot Wi-Fi failure in v1.5 (2026-12-03)
+
+The flashed v1.5 image (`e601df4aab99f781f1d1e576a7f22b1d694de9769c11f44b777e06dca6c1ad14`)
+probed both BCM4360s, loaded firmware 784.2 and ran `S15b43-next` correctly, but no AP came
+up. Three independent faults combined:
+
+1. `/tmp/sysinfo/board_name` is `asus,rt-ac68u`, not `asus,rt-ac68u-v3`. The
+   `router-wifi` service gated on the `-v3` name and returned without logging, so the
+   S95 bring-up never ran. The same gate in `94-legacy-aliases.sh` skipped the legacy names.
+2. `98-ap-mode.sh` used `set -eu` and `uci -q delete` of options that may be absent;
+   `-q` suppresses the message but not the non-zero status, so the script aborted before
+   committing and before writing `/etc/router-wifi.conf`. It was still present in
+   `/etc/uci-defaults/` on the live unit, and the config file was missing.
+3. The image had no `/rom/etc/config/wireless`. `95-wifi-on.sh` waited up to 120 s for
+   `wifi-device` sections that `10-wifi-detect` generates only after a phy appears, timed
+   out, and called `wifi up` on an empty config. uci-defaults run once, so there was no retry.
+
+Running `/rom/etc/uci-defaults/95-wifi-on.sh` manually after boot produced two APs
+(`AC68U-V3-2G` ch1 HT20, `AC68U-V3-5G` ch36 VHT80), confirming the driver and firmware
+were fine. The image fix bakes the verified working `/etc/config/wireless`, removes the
+board-name and `set -e` faults, and keeps `95-wifi-on.sh` as a harmless guard. On the next
+boot, success is `iw dev` showing both APs within a minute, with no manual script run.
+
+TRX/squashfs note for future checks: the flashed TRX is byte-identical to
+`bin/targets/bcm53xx/generic/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`; its
+`HDR0` header stores the total length at offset 4, and the squashfs `hsqs` superblock is
+at file offset `0x441000`. The host `unsquashfs 4.5.1` and the build-tree `4.7.5` both
+fail to list this image (`read_id_table` corruption), so `-cat`/`-ll` output is not
+evidence that a file is absent from the image; check `/rom/` on the live unit instead.
+
+### v1.6 rebuild verification (2026-12-03)
+
+- Built in `/root/projects/openwrt-acphy` without running `scripts/build.sh`: that script
+  checks out the pinned commit and asserts a `-v3` artifact, which this tree does not produce
+  because the two V3 device/DTS patches are not applied and the out-of-tree `b43-next`
+  package is untracked. The working recipe copies the fixed `files/` overlay over the tree,
+  copies `config/config.homelab-v3` to `.config`, switches the device/profile symbols from
+  `asus_rt-ac68u-v3` to `asus_rt-ac68u`, runs `make defconfig`, then `make -j$(nproc)`.
+- Artifact: `serve/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`, 52,822,016 bytes,
+  SHA-256 `5de3e1d478afc7e87be6b2e91d21b44e55c0b1839ff9ce8cbff5ad3cce27fe54`.
+  `otrx check` reports valid TRX version 1, the last 512 bytes carry `RT-AC68U`, and the
+  `hsqs` superblock is again at `0x441000`.
+- Built rootfs checked directly: `etc/config/wireless` present (2 devices, 2 APs, both
+  enabled, SSIDs `AC68U-V3-2G`/`AC68U-V3-5G`), `etc/init.d/router-wifi` accepts
+  `asus,rt-ac68u`, `94-legacy-aliases.sh` accepts both board spellings, `98-ap-mode.sh`
+  uses `set -u` and guards every `uci -q delete`, and `95-wifi-on.sh` remains as a guard.
+- Not yet reflashed. After flashing, check `iw dev` shows both APs within a minute and
+  `logread` has no `unsupported board: router-wifi` line.

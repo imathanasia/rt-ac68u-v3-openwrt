@@ -10,6 +10,20 @@
 - Interrupt pinning active: eth0 + 2.4 GHz radio on CPU1, 5 GHz radio on CPU0.
 - DNS: dnsmasq → AdGuard Home (191k filter rules) → Quad9 DoH.
 
+## 2026-12-03 status: first-boot regression and v1.6 fix
+
+- The v1.5 image flashed on the unit had no AP after boot. Both phys still probed, firmware
+  784.2 loaded and `b43-next` worked; the failure was configuration. `board_name` is
+  `asus,rt-ac68u`, so `router-wifi` skipped the board, `98-ap-mode.sh` aborted under `set -eu`
+  before writing `/etc/router-wifi.conf`, and `95-wifi-on.sh` timed out waiting for UCI sections
+  that no hotplug had generated. Running `/rom/etc/uci-defaults/95-wifi-on.sh` manually brought
+  both APs up, confirming the hardware path.
+- v1.6 bakes the working `/etc/config/wireless` and removes both board/config faults. It is
+  built and staged in `serve/` but **not yet flashed**. The next hardware check is a cold boot
+  with both SSIDs visible without manual intervention.
+- Keep the original throughput and contention tests below as the remaining work once v1.6 is
+  flashed and both APs are confirmed on a fresh boot.
+
 ## Remaining: client throughput and contention
 
 From a laptop/phone joined to `<SSID>-2G` and `<SSID>-5G` (default key `ac68u-change-me-now`,

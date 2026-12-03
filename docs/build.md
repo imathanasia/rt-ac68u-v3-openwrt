@@ -65,6 +65,33 @@ Config essentials:
 
 `bin/targets/bcm53xx/generic/openwrt-bcm53xx-generic-asus_rt-ac68u-v3-squashfs.trx`
 
+## Actual v1.5/v1.6 recipe on this host
+
+The staged images (v1.5 `e601df4a…`, v1.6 `5de3e1d4…`) were built for the upstream
+`asus_rt-ac68u` device, not `-v3`: the live board reports `asus,rt-ac68u`, and the V3
+device/DTS patches in `patches/` are not applied to `/root/projects/openwrt-acphy`.
+`scripts/build.sh` checks out the pinned commit (dropping the untracked out-of-tree
+`package/kernel/b43-next/`) and then asserts a `-v3` artifact, so it cannot reproduce these
+images as-is. Rebuild incrementally instead:
+
+```sh
+cd /root/projects/openwrt-acphy
+rm -rf files && cp -a /root/projects/ac68u-acphy-openwrt/files files
+cp /root/projects/ac68u-acphy-openwrt/config/config.homelab-v3 .config
+sed -i \
+  -e 's/^# CONFIG_TARGET_bcm53xx_generic_DEVICE_asus_rt-ac68u is not set$/CONFIG_TARGET_bcm53xx_generic_DEVICE_asus_rt-ac68u=y/' \
+  -e 's/^CONFIG_TARGET_bcm53xx_generic_DEVICE_asus_rt-ac68u-v3=y$/# CONFIG_TARGET_bcm53xx_generic_DEVICE_asus_rt-ac68u-v3 is not set/' \
+  -e 's/^CONFIG_TARGET_PROFILE="DEVICE_asus_rt-ac68u-v3"$/CONFIG_TARGET_PROFILE="DEVICE_asus_rt-ac68u"/' \
+  .config
+FORCE_UNSAFE_CONFIGURE=1 make defconfig
+FORCE_UNSAFE_CONFIGURE=1 make -j"$(nproc)"
+```
+
+Copy the resulting `...-asus_rt-ac68u-squashfs.trx` and the device manifest into `serve/`
+and regenerate `SHA256SUMS`. Verify the baked rootfs under
+`build_dir/target-arm_cortex-a9_musl_eabi/root-bcm53xx/` before flashing: it must contain
+`etc/config/wireless` with both APs enabled and the `asus,rt-ac68u` board gate fixes.
+
 ## Notes
 
 - The image is deliberately from an unmerged PR; upstream `openwrt-25.12` 6.12 cannot take these

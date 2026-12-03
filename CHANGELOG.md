@@ -1,3 +1,29 @@
+## v1.6 — first-boot Wi-Fi fix (2026-12-03, built, not yet reflashed)
+
+- **Root cause found**: the v1.5 image boots with board name `asus,rt-ac68u`, but
+  `/etc/init.d/router-wifi` only accepted `asus,rt-ac68u-v3|netgear,r7000`, so the
+  service returned silently and never configured the radios. `98-ap-mode.sh` also
+  aborted under `set -eu` on a `uci -q delete` of an absent option, so
+  `/etc/router-wifi.conf` was never created; with no `/rom/etc/config/wireless`,
+  `95-wifi-on.sh` waited for sections that hotplug had not generated yet and
+  silently timed out. Result: both phys probed and firmware loaded, but no AP.
+- **Fix**: accept `asus,rt-ac68u` in `router-wifi` and `94-legacy-aliases.sh`, log
+  unsupported boards instead of returning silently, make `98-ap-mode.sh` tolerant
+  of missing UCI options, and bake a working `files/etc/config/wireless` (paths,
+  channels, SSIDs and keys captured from the live unit after a manual
+  `95-wifi-on.sh` run brought both APs up).
+- Verified offline: shell syntax, baked config byte-identical to the working live
+  config, and `wifi config` only creates `/etc/config/wireless` when absent, so
+  the hotplug detector cannot duplicate the baked sections.
+- Rebuilt successfully in `/root/projects/openwrt-acphy` with the fixed overlay and
+  `config.homelab-v3` switched to the `asus_rt-ac68u` device/profile (the same device
+  v1.5 used). Artifact: `serve/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`,
+  52,822,016 bytes, valid `HDR0` TRX, `RT-AC68U` product ID, squashfs magic at `0x441000`,
+  375 packages including `kmod-b43-next`. SHA-256:
+  `5de3e1d478afc7e87be6b2e91d21b44e55c0b1839ff9ce8cbff5ad3cce27fe54`; `SHA256SUMS` updated.
+  The built rootfs contains the baked wireless config, both board-gate fixes and
+  `98-ap-mode.sh` without `set -e`. Hardware reflash and a cold-boot AP check are still pending.
+
 ## v1.5 — pre-configured router image
 
 - **Router mode by default**: LAN `192.168.1.1/24`, no LAN gateway/DNS, WAN DHCP client,

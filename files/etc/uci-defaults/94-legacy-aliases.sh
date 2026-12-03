@@ -2,7 +2,10 @@
 # Compatibility aliases for the pre-25.12 AC68U image names.  They are created
 # only on the RT-AC68U V3; other boards get no AC68U-named files at all.
 
-[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = "asus,rt-ac68u-v3" ] || exit 0
+case "$(cat /tmp/sysinfo/board_name 2>/dev/null)" in
+	asus,rt-ac68u|asus,rt-ac68u-v3) ;;
+	*) exit 0 ;;
+esac
 
 ln -sf router-wifi /etc/init.d/ac68u-wifi
 ln -sf router-irq /etc/init.d/ac68u-irq
