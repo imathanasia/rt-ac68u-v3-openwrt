@@ -18,13 +18,13 @@
   <div class="card"><h3>Router mode</h3><p>LAN 192.168.1.1/24, DHCP on, WAN DHCP client. No second router needed.</p></div>
   <div class="card"><h3>Ad blocking</h3><p>AdGuard Home on 127.0.0.1:5353, Quad9 DoH, per-device stats, web :3000.</p></div>
   <div class="card"><h3>Wi-Fi on</h3><p>AC68U-V3-5G ch36 VHT80 and AC68U-V3-2G ch1 HT20, WPA2, country PL.</p></div>
-  <div class="card"><h3>Remote access</h3><p>Tailscale (off until a node key exists), WireGuard, OpenVPN, ocserv.</p></div>
+  <div class="card"><h3>Remote access</h3><p>Tailscale (off until a node key exists), WireGuard, OpenVPN, ocserv packages installed; no active remote endpoint/tunnel configured.</p></div>
   <div class="card"><h3>QoS</h3><p>SQM/cake, per-host fairness on the uplink.</p></div>
   <div class="card"><h3>Storage</h3><p>ksmbd (SMB3), aria2 on hot-plugged disks, smartmontools.</p></div>
   <div class="card"><h3>Visibility</h3><p>nlbwmon per device, vnstat2 totals, collectd graphs, speedtest-go.</p></div>
   <div class="card"><h3>Peripherals</h3><p>ser2net, p910nd print server, usbip, UPnP/WoL.</p></div>
   <div class="card"><h3>Guard rails</h3><p>banip, watchcat, mwan3 failover, wifischedule.</p></div>
-  <div class="card"><h3>Project page</h3><p>/router.html with live status and QR codes for both SSIDs.</p></div>
+  <div class="card"><h3>Project page</h3><p>/router.html with live status and both SSIDs.</p></div>
  </div>
  <table>
   <tr><th>Item</th><th>State</th></tr>
@@ -34,5 +34,5 @@
   <tr><td>LAN / DHCP</td><td class="on">192.168.1.1/24, DHCP 100–249, WAN DHCP</td></tr>
   <tr><td>Credentials</td><td class="on">root / ac68u-admin, Wi-Fi ac68u-change-me-now</td></tr>
  </table>
- <p class="sub" style="margin-top:18px">Source: flatstik/AC66U_B1 @ 25058cf7 · image and checksums are published in Releases.</p>
+ <p class="sub" style="margin-top:18px">Source: flatstik/AC66U_B1 @ 25058cf7 · image and checksums are staged in <code>serve/</code> (v1.5 is in Releases).</p>
 </main>

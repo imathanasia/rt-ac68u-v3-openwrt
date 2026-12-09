@@ -3,7 +3,7 @@ set -u
 
 Q=${QUERY_STRING:-}
 
-jsonstr() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+jsonstr() { printf '%s' "$1" | tr -d '\t\r' | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 
 case "$Q" in
 stat)
@@ -35,10 +35,11 @@ stat)
 
 	CLIENTS='['
 	first=1
-	for line in $(ip neigh show dev br-lan 2>/dev/null | head -n 6); do
-		cip=${line%% *}
-		rest=${line#* }
-		cmac=${rest%% *}
+	# One "ip|mac" token per neighbour line (awk keeps fields together;
+	# word-splitting raw `ip neigh` output would iterate per-token).
+	for line in $(ip -4 neigh show dev br-lan 2>/dev/null | awk '$2=="lladdr"{print $1"|"$3}' | head -n 6); do
+		cip=${line%%|*}
+		cmac=${line#*|}
 		[ "$first" -eq 1 ] || CLIENTS="$CLIENTS,"
 		CLIENTS="$CLIENTS{\"ip\":\"$(jsonstr "$cip")\",\"mac\":\"$(jsonstr "$cmac")\"}"
 		first=0
@@ -52,8 +53,25 @@ stat)
 qr=*)
 	n=${Q#qr=}
 	case "$n" in 0|1) ;; *) n=0 ;; esac
-	printf 'Content-Type: image/png\r\nCache-Control: no-store\r\n\r\n'
-	cat "/www/qr$n.png"
+	sec="default_radio$n"
+	ssid=$(uci -q get "wireless.$sec.ssid" 2>/dev/null || true)
+	key=$(uci -q get "wireless.$sec.key" 2>/dev/null || true)
+	enc=$(uci -q get "wireless.$sec.encryption" 2>/dev/null || true)
+	case "$enc" in
+		*owe*) t=OWE ;;
+		*psk2*|*psk*|*sae*) t=WPA ;;
+		*) t=nopass ;;
+	esac
+	[ -n "$ssid" ] || ssid="AC68U-V3"
+	# Escape WIFI: field separators per spec (backslash first)
+	ssid_e=$(printf '%s' "$ssid" | sed 's/\\/\\\\/g; s/;/\\;/g; s/,/\\,/g; s/:/\\:/g; s/"/\\"/g')
+	key_e=$(printf '%s' "$key" | sed 's/\\/\\\\/g; s/;/\\;/g; s/,/\\,/g; s/:/\\:/g; s/"/\\"/g')
+	printf 'Content-Type: image/svg+xml\r\nCache-Control: no-store\r\n\r\n'
+	if [ "$t" = "WPA" ]; then
+		qrencode -t SVG -o - "WIFI:T:${t};S:${ssid_e};P:${key_e};;"
+	else
+		qrencode -t SVG -o - "WIFI:T:${t};S:${ssid_e};;"
+	fi
 	;;
 wifi-reload)
 	wifi up >/dev/null 2>&1 || true

@@ -16,6 +16,17 @@ This is the primary recovery method. No serial console is required.
 5. Wait for the reboot to complete. The image comes up at `192.168.1.1` with DHCP on; log in as
    `root` / `ac68u-admin`.
 
+### Updating an Existing OpenWrt Install
+
+CFE is not required for a normal update. Copy the `.trx` to `/tmp/` and run:
+
+```sh
+sysupgrade -n /tmp/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx
+```
+
+`-n` restores the baked defaults. This was verified with v1.6; the NAND-aware platform upgrade
+does not need a Reset hold. If the unit does not return, fall back to CFE recovery below.
+
 ## If the Router Appears Dead After Flashing
 
 The router is almost certainly still in CFE recovery mode. Re-enter it (power off, hold Reset while powering on) and flash again.
@@ -34,7 +45,7 @@ Symptoms of wireless issues:
 ### Recovery Steps:
 
 1. Verify `kmod-b43-next` is installed (not `kmod-b43` — they conflict).
-2. Verify `b43-firmware-784-ac` is installed (firmware for AC-PHY BCM4360).
+2. Verify the AC-PHY firmware is included with `kmod-b43-next` (firmware for AC-PHY BCM4360); there is no separate `b43-firmware-784-ac` package.
 3. Check `dmesg | grep b43` for probe errors.
 4. Check `wifi-radio status`: both APs are on by default (`AC68U-V3-2G` ch 1,
    `AC68U-V3-5G` ch 36). If someone stopped them, run `wifi-radio on`.

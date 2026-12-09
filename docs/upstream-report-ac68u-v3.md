@@ -1,5 +1,10 @@
 # Report: ASUS RT-AC68U V3 works with the b43 AC-PHY driver — a femctrl 6 board
 
+> **Historical report (2026-11-14).** This text describes the original v1 image built with the
+> b43-ac-wip `7bc6476` snapshot via OpenWrt PR #26349. Current v1.6 uses
+> `kmod-b43-next 6.18.60.2026.11.14~ee7ed443-r1` from openwrt/openwrt#26717. Keep this as the
+> board report; do not treat the PR #26349 build details below as current.
+
 **Where to file it** (in order of usefulness):
 
 1. `https://github.com/aleferri/b43-ac-wip/issues` — the driver's own issue
@@ -54,8 +59,8 @@ Two further points of interest for the port:
 | RAM / NAND | 256 MiB / 128 MiB Macronix MX30LF1G18AC, SLC, BCH-8 |
 | Radios | 2× BCM4360, d11 core rev 42, AC-PHY rev 1, radio `0x2069` rev 4 |
 | FEM | `0:boardflags3=0x04000000` (femctrl_sub 0), `1:femctrl=6` |
-| Kernel | OpenWrt main, 6.18, mac80211/backports 7.2, PR #26349 snapshot |
-| Build | `CONFIG_PACKAGE_kmod-b43=y`, `CONFIG_PACKAGE_B43_PHY_AC=y`, `CONFIG_B43_FW_6_30=y`, squash core revs `29,42`, PHY types `HT,AC`, `CONFIG_PACKAGE_B43_DFS=y` |
+| Kernel (v1 report) | OpenWrt main, 6.18, mac80211/backports 7.2, PR #26349 snapshot |
+| Build (v1 report) | `CONFIG_PACKAGE_kmod-b43=y`, `CONFIG_PACKAGE_B43_PHY_AC=y`, `CONFIG_B43_FW_6_30=y`, squash core revs `29,42`, PHY types `HT,AC`, `CONFIG_PACKAGE_B43_DFS=y` |
 
 ## Result
 
@@ -115,7 +120,7 @@ eth0 -> CPU1, 2.4 GHz radio (first b43 IRQ) -> CPU1, 5 GHz radio (second b43 IRQ
    `b43_phy_ac_fem_femctrl6` table is used for both radios here. Worth a note
    in the femctrl comment, since the ASUS boards known so far use femctrl 3.
 3. Anyone with an RT-AC68U V3 who can run the `wl-diag`/`wl-mmio-trap`
-   harness from `docs/northstar-guide.md` could add an `rt-ac68u-v3` entry to
+   harness from `docs/femctrl6-readback.md` could add an `rt-ac68u-v3` entry to
    `router-data/`, which would make this board a first-class reference.
 4. The device tree for the V3 (BCM47094 + BCM53011 + Bx USB 3.0 PHY) is
    available if it is useful as a second 53030 board reference; it is three

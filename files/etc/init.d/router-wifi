@@ -14,6 +14,11 @@
 #
 # Settings live in /etc/router-wifi.conf (SSID / KEY / COUNTRY / channels).
 # A placeholder key is shipped - change it before exposing the AP.
+#
+# The forced setup above runs exactly once: /etc/router-wifi.configured is
+# touched after the first successful setup.  Later boots only wait for the
+# radios and reload Wi-Fi, so SSID/key/channel/encryption changes made in
+# LuCI (and a radio the user disabled) survive reboots.
 
 START=95
 STOP=10
@@ -54,16 +59,12 @@ setup_wifi() {
 			uci -q set wireless.$dev.country="${COUNTRY:-PL}"
 			uci -q set wireless.$dev.htmode='HT20'
 			uci -q set wireless.$dev.channel="${CH_2G:-1}"
-			uci -q set wireless.$dev.encryption='psk2'
-			uci -q set wireless.$dev.key="$KEY"
 			;;
 		5g)
 			uci -q set wireless.$dev.disabled='0'
 			uci -q set wireless.$dev.country="${COUNTRY:-PL}"
 			uci -q set wireless.$dev.htmode="${HTMODE_5G:-VHT80}"
 			uci -q set wireless.$dev.channel="${CH_5G:-36}"
-			uci -q set wireless.$dev.encryption='psk2'
-			uci -q set wireless.$dev.key="$KEY"
 			;;
 		esac
 	done
@@ -87,6 +88,7 @@ setup_wifi() {
 
 	uci commit wireless
 	wifi reload
+	touch /etc/router-wifi.configured
 	logger -t router-wifi "configured ${SSID}-2G (ch ${CH_2G:-1} HT20) and ${SSID}-5G (ch ${CH_5G:-36} ${HTMODE_5G:-VHT80})"
 }
 
@@ -97,5 +99,12 @@ start_service() {
 		*) logger -t router-wifi "unsupported board: $(cat /tmp/sysinfo/board_name 2>/dev/null)"; return 0 ;;
 	esac
 
-	( wait_for_radios && setup_wifi ) >/dev/null 2>&1 &
+	if [ -f /etc/router-wifi.configured ]; then
+		# Setup already done (persistent overlay): keep the administrator's
+		# current wireless config, just bring Wi-Fi up once the drivers
+		# have registered (b43 AC-PHY appears late; see header).
+		( wait_for_radios && wifi reload ) >/dev/null 2>&1 &
+	else
+		( wait_for_radios && setup_wifi ) >/dev/null 2>&1 &
+	fi
 }

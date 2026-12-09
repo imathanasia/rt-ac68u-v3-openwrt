@@ -3,7 +3,7 @@ set -eu
 
 GH=imathanasia
 URL=https://github.com/imathanasia
-DESC="OpenWrt 25.12 · $GH · $URL"
+DESC="OpenWrt SNAPSHOT r0-25058cf · $GH · $URL"
 MODEL="ASUS RT-AC68U V3 · Mod by $GH"
 
 for f in /etc/openwrt_release /etc/os-release /usr/lib/os-release; do

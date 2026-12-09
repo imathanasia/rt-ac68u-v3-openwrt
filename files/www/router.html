@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASUS RT-AC68U V3 · OpenWrt 25.12 build</title>
+<title>ASUS RT-AC68U V3 · OpenWrt SNAPSHOT r0-25058cf</title>
 <style>
 :root{--bg:#0b0f16;--panel:#131a24;--line:#233043;--txt:#e6edf3;--mut:#8b98a9;--acc:#58a6ff;--grn:#3fb950;--amb:#d29922;--pur:#bc8cff}
 *{box-sizing:border-box}
@@ -42,9 +42,9 @@ img.qr{display:block;width:150px;height:150px;margin-top:10px;background:#fff;bo
 #devs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head><body><div class="w">
 
-<h1>ASUS RT-AC68U V3 <small>OpenWrt 25.12 · Linux 6.18 · b43 AC-PHY</small></h1>
+<h1>ASUS RT-AC68U V3 <small>OpenWrt SNAPSHOT r0-25058cf · Linux 6.18 · b43 AC-PHY</small></h1>
 <a class="hero" href="/router.html" aria-label="ASUS RT-AC68U V3 running OpenWrt">
-<img src="/router-logo.svg" alt="ASUS RT-AC68U V3 — OpenWrt 25.12 — BCM47094, ARM Cortex-A9, 2× BCM43602">
+<img src="/router-logo.svg" alt="ASUS RT-AC68U V3 — OpenWrt SNAPSHOT r0-25058cf — BCM47094, ARM Cortex-A9, 2× BCM4360">
 </a>
 
 <div class="tiles">
@@ -103,10 +103,10 @@ img.qr{display:block;width:150px;height:150px;margin-top:10px;background:#fff;bo
 
 <h2>Connect</h2>
 <div class="grid">
-<div class="wcard"><b>AC68U-V3-5G</b><span>WPA2 · ch 36 · VHT80</span>
-<img class="qr" src="/qr0.png" alt="QR for AC68U-V3-5G" loading="lazy"></div>
-<div class="wcard"><b>AC68U-V3-2G</b><span>WPA2 · ch 1 · HT20</span>
-<img class="qr" src="/qr1.png" alt="QR for AC68U-V3-2G" loading="lazy"></div>
+  <div class="wcard"><b>AC68U-V3-5G</b><span>WPA2 · ch 36 · VHT80</span>
+    <img class="qr" src="/cgi-bin/router?qr=1" alt="QR for AC68U-V3-5G" loading="lazy"></div>
+  <div class="wcard"><b>AC68U-V3-2G</b><span>WPA2 · ch 1 · HT20</span>
+    <img class="qr" src="/cgi-bin/router?qr=0" alt="QR for AC68U-V3-2G" loading="lazy"></div>
 </div>
 
 <h2>Devices</h2>
@@ -116,38 +116,44 @@ img.qr{display:block;width:150px;height:150px;margin-top:10px;background:#fff;bo
 </div>
 
 <div class="note">
-<b>Flashing / reverting:</b> use ASUS recovery mode (hold <b>Reset</b> while powering on until the Power LED
-blinks slowly; PC at <code>192.168.1.10/24</code>) with the ASUS Firmware Restoration utility or
-<code>curl -T firmware.trx tftp://192.168.1.1/</code>. Clear NVRAM with the WPS button when coming from
-another firmware. There is no sysupgrade image for this board; every update is a <code>.trx</code> written
-from recovery.
+<b>Flashing / updating:</b> for a first install from stock or DD-WRT, use ASUS recovery mode (hold
+<b>Reset</b> while powering on until the Power LED blinks slowly; PC at <code>192.168.1.10/24</code>)
+with the ASUS Firmware Restoration utility or <code>curl -T firmware.trx tftp://192.168.1.1/</code>.
+Clear NVRAM with the previous firmware's method before flashing; WPS does not clear NVRAM on this
+OpenWrt image. Once OpenWrt is running, update in place with
+<code>sysupgrade -n /tmp/firmware.trx</code>; recovery remains the fallback.
 </div>
 
 <p class="f">Project and packaging by <b>imathanasia</b> — <code>https://github.com/imathanasia/rt-ac68u-v3-openwrt</code>.
-Served locally by uhttpd from <code>/www/router.html</code>. On this image: <code>root / ac68u-admin</code> (SSH and LuCI),
-AdGuard <code>admin / ac68u-admin</code>, Wi-Fi <code>ac68u-change-me-now</code> — change all three after flashing.</p>
+Served locally by uhttpd from <code>/www/router.html</code>. This page is unauthenticated and readable by any LAN
+client; it never prints credentials. Change the default credentials before connecting WAN.</p>
 </div>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
   function fmtUp(s){var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+'d '+h+'h':(h?h+'h '+m+'m':m+'m')}
+  function el(tag,text,style){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(style)e.setAttribute('style',style);return e}
   function radios(list){
     var h=$('radios'); if(!h) return;
-    if(!list||!list.length){h.innerHTML='<div class="card"><b>no radios reported</b></div>';return}
-    h.innerHTML=list.map(function(r){
-      return '<div class="wcard"><b>'+r.ssid+'</b>'
-        +'<span>'+r.if+' · channel '+r.ch+'</span>'
-        +'<span style="margin-top:6px;color:'+(r.sta>0?'#3fb950':'#8b98a9')+'">'+r.sta+' client'+(r.sta===1?'':'s')+'</span></div>';
-    }).join('');
+    h.textContent='';
+    if(!list||!list.length){var c=el('div');c.className='card';c.appendChild(el('b','no radios reported'));h.appendChild(c);return}
+    list.forEach(function(r){
+      var d=el('div');d.className='wcard';
+      d.appendChild(el('b',r.ssid));
+      d.appendChild(el('span',r.if+' · channel '+r.ch));
+      d.appendChild(el('span',r.sta+' client'+(r.sta===1?'':'s'),'margin-top:6px;color:'+(r.sta>0?'#3fb950':'#8b98a9')));
+      h.appendChild(d);
+    });
   }
   function devs(list){
     var h=$('devs'); if(!h) return;
+    h.textContent='';
     if(!list||!list.length){h.textContent='none';return}
     var mask=new URLSearchParams(location.search).has('redact');
-    h.innerHTML=list.map(function(c){
-      var mac=mask?'••:••:••:••:••:••':c.mac;
-      return '<span>'+c.ip+'</span><span style="color:#5c6878">'+mac+'</span>';
-    }).join('');
+    list.forEach(function(c){
+      h.appendChild(el('span',c.ip));
+      h.appendChild(el('span',mask?'••:••:••:••:••:••':c.mac,'color:#5c6878'));
+    });
   }
   function pull(){fetch('/cgi-bin/router?stat',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     $('t-temp').textContent=j.temp; $('t-load').textContent=j.load;

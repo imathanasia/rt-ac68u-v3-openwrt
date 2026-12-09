@@ -1,4 +1,4 @@
-## v1.6 — first-boot Wi-Fi fix (2026-12-03, built, not yet reflashed)
+## v1.6 — first-boot Wi-Fi fix (2026-12-03, flashed and verified)
 
 - **Root cause found**: the v1.5 image boots with board name `asus,rt-ac68u`, but
   `/etc/init.d/router-wifi` only accepted `asus,rt-ac68u-v3|netgear,r7000`, so the
@@ -15,16 +15,46 @@
 - Verified offline: shell syntax, baked config byte-identical to the working live
   config, and `wifi config` only creates `/etc/config/wireless` when absent, so
   the hotplug detector cannot duplicate the baked sections.
-- Rebuilt successfully in `/root/projects/openwrt-acphy` with the fixed overlay and
+- Rebuilt successfully in `<openwrt-build-tree>` with the fixed overlay and
   `config.homelab-v3` switched to the `asus_rt-ac68u` device/profile (the same device
   v1.5 used). Artifact: `serve/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`,
-  52,822,016 bytes, valid `HDR0` TRX, `RT-AC68U` product ID, squashfs magic at `0x441000`,
+  52,953,088 bytes, valid `HDR0` TRX, `RT-AC68U` product ID, squashfs magic at `0x441000`,
   375 packages including `kmod-b43-next`. SHA-256:
-  `5de3e1d478afc7e87be6b2e91d21b44e55c0b1839ff9ce8cbff5ad3cce27fe54`; `SHA256SUMS` updated.
+  `7fddaf14a68601c343283e4bb29c6bf9c5d6decbb68913323d90dbdd9e138122`; `SHA256SUMS` updated.
   The built rootfs contains the baked wireless config, both board-gate fixes and
-  `98-ap-mode.sh` without `set -e`. Hardware reflash and a cold-boot AP check are still pending.
+  `98-ap-mode.sh` without `set -e`.
+- Flashed on the live RT-AC68U with `sysupgrade -n /tmp/v16.trx` (the NAND-aware TRX path in
+  `/lib/upgrade/platform.sh`, no physical Reset hold needed). Verified on the clean boot:
+  `phy0-ap0` (`AC68U-V3-2G`, ch 1 HT20) and `phy1-ap0` (`AC68U-V3-5G`, ch 36 VHT80) both
+  `AP-ENABLED` within ~25 s, `router-wifi.conf` present, every uci-default consumed, no
+  `unsupported board` warning, LAN `192.168.1.1`, `b43_next` loaded.
+- **2026-12-09 review fixes** (staged rebuild, not yet re-flashed):
+  - `router-wifi` runs its forced setup once (`/etc/router-wifi.configured`) and on later
+    boots only waits for the radios and reloads Wi-Fi, so LuCI changes to SSID, key, channel,
+    encryption or a deliberately disabled radio survive reboots.
+  - The stock `tailscale` service (no `enabled` gate) is disabled and stopped alongside the
+    custom `tailscale-hl`, so nothing Tailscale runs until explicitly enabled.
+  - `?stat` neighbour parsing uses `awk '$2=="lladdr"'` on `ip -4 neigh` instead of
+    word-splitting the raw output, which had produced bogus clients (`ip == mac`, tokens such
+    as `lladdr`/`REACHABLE`, IPv6 neighbours).
+  - QR selects `default_radioN` by name, maps combined `psk+owe` to OWE, omits the key for
+    OWE/nopass, and escapes `"` after the WIFI: separators.
+  - USB tether joins the `wan` firewall zone so LAN clients get NAT when the phone becomes
+    the default route.
+  - The root-password log line no longer prints the default password; redundant
+    `encryption`/`key` copies on the `wifi-device` sections were removed.
+  - The project page builds SSID/IP/MAC rows as text nodes instead of `innerHTML`.
+  - `validate.sh` adds `sh -n` over the overlay, an overlay secret scan with a documented
+    allowlist, stub-driven `stat` JSON and QR payload tests, a baked-QR-PNG rootfs check and
+    `sha256sum -c` for `serve/`; `build.sh` now verifies the vendor-blob checksum and runs
+    `validate.sh` on the fresh artifact.
+- The 2026-12-09 rebuild puts the corrected page, dynamic SVG QR and the fixes above in the
+  staged TRX; the previously flashed unit still runs the 2026-12-03 image.
 
 ## v1.5 — pre-configured router image
+
+> Known first-boot defect: both phys probe and firmware loads, but no AP is created until
+> `/rom/etc/uci-defaults/95-wifi-on.sh` is run manually. Do not use v1.5 for a working first boot.
 
 - **Router mode by default**: LAN `192.168.1.1/24`, no LAN gateway/DNS, WAN DHCP client,
   DHCP server on (`100–249`, 12 h), dnsmasq forwarding to AdGuard and Quad9.
@@ -37,13 +67,13 @@
   `admin` / `ac68u-admin` via a bcrypt hash — no interactive `passwd` at first boot.
 - **Branding**: GitHub-accredited `DISTRIB_DESCRIPTION`, `PRETTY_NAME`, `OPENWRT_RELEASE`,
   board model and `/tmp/sysinfo/model`; LuCI pinned to `/luci-static/openwrt.org`.
-- **Crafted page**: `/router.html` with live status through `/cgi-bin/router` (stat, QR for
-  both SSIDs, ping, diag, Wi-Fi reload), embedded in the LuCI project view.
+- **Crafted page**: `/router.html` with live status through `/cgi-bin/router` (stat, dynamic QR from
+  live wireless config for both SSIDs, ping, diag, Wi-Fi reload), embedded in the LuCI project view.
 - **Build hygiene**: pinned source checkout, idempotent patches, stale DNS rc.d links
   scrubbed from the rootfs, artifact model-string assertion and SHA-256 print.
 - Removed the wrong-brand AC3200 logo assets and lab addresses from docs and scripts.
 
-Entries below describe older builds; current defaults are the v1.5 ones above.
+Entries below describe older builds; current defaults are the v1.6 ones above.
 
 ## v3.1 — page fixes after first-boot review
 
@@ -66,7 +96,7 @@ Entries below describe older builds; current defaults are the v1.5 ones above.
 - **Footer badge on every page**: `patches/luci-footer-badge.patch` adds a fixed
   "★ RT-AC68U project" link to the LuCI base footer (theme-independent).
 - **Branding**: `DISTRIB_DESCRIPTION` and `os-release PRETTY_NAME` become
-  `OpenWrt 25.12 (r0-25058cf) · RT-AC68U V3 mod by ImAthanasia`; the DTS model string gains
+  `OpenWrt SNAPSHOT (r0-25058cf) · RT-AC68U V3 mod by ImAthanasia`; the DTS model string gains
   `, mod by ImAthanasia`.
 - **Baked default credentials**: `root / changeme` in that build (v1.5 ships `ac68u-admin`).
 - `qrencode` added for the Wi-Fi QR. Radios still ship off; the QR only appears when one is on.

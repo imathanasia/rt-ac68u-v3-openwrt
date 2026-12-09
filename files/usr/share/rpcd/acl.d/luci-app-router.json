@@ -18,15 +18,8 @@
 				]
 			},
 			"uci": [
-				"luci",
-				"wireless",
-				"network"
-			],
-			"file": {
-				"exec": {
-					"/usr/bin/qrencode": true
-				}
-			}
+				"luci"
+			]
 		}
 	}
 }

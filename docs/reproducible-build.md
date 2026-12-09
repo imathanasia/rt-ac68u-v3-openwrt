@@ -1,7 +1,11 @@
 # Reproducible Build — ASUS RT-AC68U V3
 
 The image is rebuilt from a pinned source commit, a checked-in `.config`, and the `files/` tree in
-this repository. `scripts/build.sh` performs the whole sequence.
+this repository. `scripts/build.sh` performs the whole sequence for the checked-in `-v3` profile,
+which is **not** the profile used for the staged v1.6 image. The verified v1.6 image was built
+incrementally for the upstream `asus_rt-ac68u` device because the live board reports
+`asus,rt-ac68u`; that exact recipe is in [`build.md`](build.md). On a fresh clone the `-v3` path
+also needs the two V3 device/DTS patches, which `build.sh` does not apply.
 
 ## Build environment
 
@@ -50,11 +54,11 @@ cp broadcom-wl-6.30.163.46.tar.bz2 dl/
 FORCE_UNSAFE_CONFIGURE=1 make -j"$(nproc)"
 ```
 
-Firmware SHA-256: `a07c3b6b277833c7dbe61daa511f908cd66c5e2763eb7a0859abc36cd9335c2d`.
+The checked-in script produces the `-v3` image, not v1.6. The verified v1.6 artifact is
+`serve/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx` with SHA-256
+`7fddaf14a68601c343283e4bb29c6bf9c5d6decbb68913323d90dbdd9e138122`.
 
-For the plain AC-PHY config, set `CFG=config/config.acphy`. The build script also deletes stale
-`nextdns`/`smartdns`/`cloudflared`/`https-dns-proxy` config files and rc.d links from an existing
-rootfs; the checked-in configs no longer select those packages.
+For the plain AC-PHY config, set `CFG=config/config.acphy`.
 
 ## Output
 
@@ -62,6 +66,8 @@ rootfs; the checked-in configs no longer select those packages.
 bin/targets/bcm53xx/generic/openwrt-bcm53xx-generic-asus_rt-ac68u-v3-squashfs.trx
 ```
 
+The v1.6 incremental build instead emits
+`bin/targets/bcm53xx/generic/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`.
 `scripts/build.sh` checks that the artifact exists, that its last 512 bytes contain `RT-AC68U`,
 and prints `sha256sum`. Validate the image further with:
 
@@ -77,6 +83,8 @@ and AC-PHY symbols.
 ### config.homelab-v3 (default)
 
 - Target: `asus_rt-ac68u-v3`; driver: `kmod-b43-next`, kernel 6.18.
+- The live board reports `asus,rt-ac68u`, so v1.6 was built for that upstream device; the
+  checked-in config still selects `-v3`.
 - Firmware: b43 AC-PHY, core rev 42, PHY type AC.
 - Packages: AdGuard Home + LuCI app, Tailscale, WireGuard, SQM, ksmbd, aria2, stats and more.
 - `smartdns`, `luci-app-https-dns-proxy` and `https-dns-proxy` are disabled; AdGuard Home is the
@@ -95,8 +103,10 @@ be updated to ` b43_next$`.
 
 ## Flashing
 
-See [`install.md`](install.md) and [`recovery.md`](recovery.md). There is no sysupgrade image; every
-update is a `.trx` written from CFE recovery.
+See [`install.md`](install.md) and [`recovery.md`](recovery.md). Install from stock/DD-WRT through
+CFE recovery. Once OpenWrt is running, update in place with
+`sysupgrade -n /tmp/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx` (verified with v1.6);
+CFE recovery is the fallback.
 
 ## Reproducibility limits
 

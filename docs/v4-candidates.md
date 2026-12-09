@@ -4,7 +4,7 @@
 
 ## Candidate features awaiting inclusion
 
-1. **VHT80 on 5 GHz** — The driver currently refuses VHT80 (channels above 48); VHT40 on adjacent blocks (36+40, 44+48) works. Regulatory domain changes do not unlock 80 MHz. A custom CLM blob could enable it, but is not publicly redistributable.
+1. **VHT80 on 5 GHz** — VHT80 on channel 36 is shipped and enabled by default (`AC68U-V3-5G`); VHT40 on adjacent blocks (36+40, 44+48) works. Regulatory domain changes do not unlock 80 MHz. A custom CLM blob could enable additional blocks, but is not publicly redistributable.
 2. **160 MHz** — Not attempted; the b43-next port has no 160 MHz support for BCM4360.
 3. **MU-MIMO** — Not implemented by b43-next on this hardware.
 4. **Beamforming** — Not implemented; relies on driver-level CSI feedback which is absent.

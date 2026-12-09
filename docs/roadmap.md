@@ -10,33 +10,23 @@ commits and rebuild from the package".
 
 # Roadmap and deep-dive findings
 
-Current state: the v1.5 image boots in router mode (`192.168.1.1`, DHCP on, WAN DHCP), with both
-APs and AdGuard Home on. It has been validated on the unit with LuCI and IRQ pinning. The items
-below are realistic next steps, ordered by value. Nothing here is built yet.
+Current state: the v1.6 image boots in router mode (`192.168.1.1`, DHCP on, WAN DHCP), with both
+APs and AdGuard Home on. It was flashed with `sysupgrade -n` and verified on a clean boot on
+2026-12-03; both APs came up without manual intervention. The items below are realistic next
+steps, ordered by value. Any rebuild still needs explicit approval.
 
-## A. Driver: rebase the AC-PHY snapshot (highest value, doable)
+## A. Driver: track b43-next (rebase plan superseded)
 
-Our image embeds **b43-ac-wip `7bc6476` (2026‑11‑06)** via OpenWrt PR #26349. Upstream has
-since added (aleferri/b43-ac-wip, newest `c509fb83`, 2026‑11‑12):
+v1.6 uses **`kmod-b43-next 6.18.60.2026.11.14~ee7ed443-r1`** from
+openwrt/openwrt#26717. It no longer embeds the **b43-ac-wip `7bc6476` (2026‑11‑06)** patch set
+via OpenWrt PR #26349. The earlier plan to regenerate `816-02/03` from b43-ac-wip at `c509fb83`
+is historical and should not be applied on top of the b43-next package. Keep following b43-next
+commits and rebuild from the package.
 
-| Commit | Change | Relevant to this board? |
-|---|---|---|
-| `b38b9d90` | mirror the 80 MHz FIR row for a negative IQ slope | **yes** — we run VHT80 on ch36 |
-| `7f999ad5` | arm the radar detector only on the AP's channel (not during scans) | yes if DFS channels are used |
-| `67191cd6` | convert tempsense on a fit to 63 stock readings | cosmetic (reported temperature) |
-| `f84b121a` | beamforming on an open BSS (with `txbf=1`) | optional experiment |
-| `547f1c11` | chipcontrol bit 4 on femctrl 3 boards | **no** — ours is femctrl 6, and our dmesg already shows the read/write |
-| `c509fb83`, `e7124538` | BCM43217 (N-PHY) traces, tracer tooling | no |
-
-How to rebuild: clone `aleferri/b43-ac-wip` at `c509fb83`, run its
-`scripts/phase1-to-openwrt.sh` (the fork used exactly this to produce `816-02/03`), replace
-those patches in `openwrt-acphy/package/kernel/mac80211/patches/brcm/`, rebuild and reflash.
-Cost: one build + one flash; the driver API is the same, so the rest of the image is untouched.
-
-**Do not** rebase onto OpenWrt PR #25922 (the N-PHY/HT-PHY series): the PR author measured
-**316–347 Mbit/s** there versus **397–421 Mbit/s** for #26349 on the same RT-AC56U, because the
-AC header no longer fits the TX headroom and frames get reallocated (`ieee80211_skb_resize`).
-We want the #26349 path.
+**Do not** switch to OpenWrt PR #25922 (the N-PHY/HT-PHY series): the PR author measured
+**316–347 Mbit/s** there versus **397–421 Mbit/s** for the AC-PHY path on the same RT-AC56U,
+because the AC header no longer fits the TX headroom and frames get reallocated
+(`ieee80211_skb_resize`).
 
 ## B. Driver features we can test now, no rebuild
 
@@ -100,7 +90,8 @@ Not available in these feeds: `luci-app-diskman`, `luci-app-hdd`, `luci-app-nft-
 ## F. Next steps, in order
 
 1. Run `WiFiTest.ps1` on both bands (the user has the script); get real throughput numbers.
-2. From those numbers decide: rebase to `c509fb83` (A) and/or `txbf=1` (B).
+2. From those numbers decide whether to test `txbf=1`/DFS (B) and whether to track a newer
+   b43-next package.
 3. Add 2–4 packages (C) — acme, UPnP and zerotier are the most useful.
 4. Guest SSID + firewall zone (B/C).
-5. Rebuild, validate, reflash; keep the wired 25.12 image as fallback.
+5. Rebuild, validate, reflash; keep the wired SNAPSHOT image as fallback.

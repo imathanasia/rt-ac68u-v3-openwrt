@@ -34,7 +34,7 @@
   </g>
   <!-- text -->
   <text x="330" y="86" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="40" font-weight="700" fill="#e6edf3">ASUS RT-AC68U V3</text>
-  <text x="330" y="124" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="21" fill="#9fc4ff">OpenWrt 25.12 · b43 AC-PHY · 2× BCM4360 · homelab build</text>
+  <text x="330" y="124" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="21" fill="#9fc4ff">OpenWrt SNAPSHOT r0-25058cf · b43 AC-PHY · 2× BCM4360 · homelab build</text>
   <text x="330" y="160" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="15" fill="#8b98a9">AdGuard · Tailscale · WireGuard · SQM · SMB3 · aria2 · stats · radios off by default</text>
   <g transform="translate(330,176)">
     <rect x="0" y="0" width="120" height="24" rx="12" fill="#12233a" stroke="#2d4a72"/>

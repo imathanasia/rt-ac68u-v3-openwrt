@@ -77,19 +77,23 @@ evidence that a file is absent from the image; check `/rom/` on the live unit in
 
 ### v1.6 rebuild verification (2026-12-03)
 
-- Built in `/root/projects/openwrt-acphy` without running `scripts/build.sh`: that script
+- Built in `<openwrt-build-tree>` without running `scripts/build.sh`: that script
   checks out the pinned commit and asserts a `-v3` artifact, which this tree does not produce
   because the two V3 device/DTS patches are not applied and the out-of-tree `b43-next`
   package is untracked. The working recipe copies the fixed `files/` overlay over the tree,
   copies `config/config.homelab-v3` to `.config`, switches the device/profile symbols from
   `asus_rt-ac68u-v3` to `asus_rt-ac68u`, runs `make defconfig`, then `make -j$(nproc)`.
-- Artifact: `serve/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`, 52,822,016 bytes,
-  SHA-256 `5de3e1d478afc7e87be6b2e91d21b44e55c0b1839ff9ce8cbff5ad3cce27fe54`.
+- Artifact: `serve/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`, 52,953,088 bytes,
+  SHA-256 `7fddaf14a68601c343283e4bb29c6bf9c5d6decbb68913323d90dbdd9e138122` (2026-12-09 rebuild;
+  the 2026-12-03 image was 52,822,016 bytes, `5de3e1d4…`).
   `otrx check` reports valid TRX version 1, the last 512 bytes carry `RT-AC68U`, and the
   `hsqs` superblock is again at `0x441000`.
 - Built rootfs checked directly: `etc/config/wireless` present (2 devices, 2 APs, both
   enabled, SSIDs `AC68U-V3-2G`/`AC68U-V3-5G`), `etc/init.d/router-wifi` accepts
   `asus,rt-ac68u`, `94-legacy-aliases.sh` accepts both board spellings, `98-ap-mode.sh`
   uses `set -u` and guards every `uci -q delete`, and `95-wifi-on.sh` remains as a guard.
-- Not yet reflashed. After flashing, check `iw dev` shows both APs within a minute and
-  `logread` has no `unsupported board: router-wifi` line.
+- Flashed on the live unit with `sysupgrade -n /tmp/v16.trx` and verified on the clean boot:
+  `iw dev` showed `phy0-ap0` (`AC68U-V3-2G`, ch 1 HT20) and `phy1-ap0` (`AC68U-V3-5G`,
+  ch 36 VHT80) both `AP-ENABLED` within about 25 seconds. `/etc/router-wifi.conf` was present,
+  every uci-default had been consumed, `logread` had no `unsupported board: router-wifi` line,
+  LAN was `192.168.1.1`, and `b43_next` was loaded.

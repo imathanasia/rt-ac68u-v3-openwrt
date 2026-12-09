@@ -1,5 +1,5 @@
 #!/bin/sh
-# Compatibility aliases for the pre-25.12 AC68U image names.  They are created
+# Compatibility aliases for earlier AC68U image names.  They are created
 # only on the RT-AC68U V3; other boards get no AC68U-named files at all.
 
 case "$(cat /tmp/sysinfo/board_name 2>/dev/null)" in

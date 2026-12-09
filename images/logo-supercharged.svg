@@ -74,7 +74,7 @@
   <!-- ============ text block ============ -->
   <g font-family="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
     <text x="392" y="70" fill="#e6edf3" font-size="33" font-weight="700" letter-spacing="-0.4">ASUS RT-AC3200</text>
-    <text x="392" y="97" fill="#8b98a9" font-size="15">OpenWrt 25.12 · Linux 6.12 · 3× BCM43602 · recovery-flashable</text>
+    <text x="392" y="97" fill="#8b98a9" font-size="15">OpenWrt SNAPSHOT r0-25058cf · Linux 6.18 · 2× BCM4360 · recovery-flashable</text>
 
     <!-- CPU chip -->
     <g transform="translate(392,110)">

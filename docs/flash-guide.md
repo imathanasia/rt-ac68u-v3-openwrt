@@ -8,6 +8,6 @@ PC: static IP 192.168.1.10/24, gateway 192.168.1.1, cable to a LAN port.
 * **ASUS Firmware Restoration** utility (Windows) — from the ASUS RT-AC68U support page, or
 * plain TFTP: curl -T openwrt-...trx tftp://192.168.1.1/
 ## Wait 5–10 minutes; it reboots into OpenWrt. First boot applies the baked defaults.
-Going back to ASUS firmware: same procedure with RT-AC68U_384.13_10.trx.
+Going back to ASUS firmware: same procedure with the stock RT-AC68U V3 restore image from ASUS.
 Never use 30-30-30 on this board (Broadcom ARM).
-After the first boot, extra software comes from LuCI → System → Software ("apk"). The image itself is updated by flashing a newer release; there is no in-place updater in this build.
+After the first boot, extra software comes from LuCI → System → Software ("apk"). To update an existing OpenWrt install, copy the `.trx` to `/tmp/` and run `sysupgrade -n /tmp/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx` (verified with v1.6; no Reset hold needed). CFE recovery remains the fallback.

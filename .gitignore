@@ -1,3 +1,6 @@
 images/*.trx
+images/*.trx.sha256
 *.log
 build.log*
+audit/
+WORKLOG-*.md

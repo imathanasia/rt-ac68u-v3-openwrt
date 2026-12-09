@@ -17,7 +17,7 @@ diff -ruN a/arch/arm/boot/dts/broadcom/bcm47094-asus-rt-ac68u-v3.dts b/arch/arm/
 +/*
 + * DTS for Asus RT-AC68U V3
 + *
-+ * Hardware facts read off the running unit (2026-11-14, OpenWrt 25.12 dmesg):
++ * Hardware facts read off the running unit (2026-11-14, OpenWrt SNAPSHOT r0-25058cf dmesg):
 + *   - bcma reports chip id 53030 (BCM47094 family), package 0x02
 + *   - the Ethernet switch is a BCM53011 (rev 0), not the BCM53012
 + *   - 2x BCM4360 radios on PCIe (bus 1 and bus 2), SPROM revision 11

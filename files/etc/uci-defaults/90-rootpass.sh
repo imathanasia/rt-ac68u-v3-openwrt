@@ -5,5 +5,5 @@ if [ -f /etc/shadow ]; then
 	sed -i "s|^root:[^:]*:|root:${HASH}:|" /etc/shadow
 fi
 
-logger -t router-image "root password set to 'ac68u-admin' - change it with 'passwd'"
+logger -t router-image "root password set - change it with 'passwd'"
 exit 0

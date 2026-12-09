@@ -18,11 +18,13 @@
   before writing `/etc/router-wifi.conf`, and `95-wifi-on.sh` timed out waiting for UCI sections
   that no hotplug had generated. Running `/rom/etc/uci-defaults/95-wifi-on.sh` manually brought
   both APs up, confirming the hardware path.
-- v1.6 bakes the working `/etc/config/wireless` and removes both board/config faults. It is
-  built and staged in `serve/` but **not yet flashed**. The next hardware check is a cold boot
-  with both SSIDs visible without manual intervention.
-- Keep the original throughput and contention tests below as the remaining work once v1.6 is
-  flashed and both APs are confirmed on a fresh boot.
+- v1.6 bakes the working `/etc/config/wireless` and removes both board/config faults. It was
+  flashed with `sysupgrade -n /tmp/v16.trx` and verified on a clean boot on 2026-12-03:
+  `phy0-ap0` (`AC68U-V3-2G`, ch 1 HT20) and `phy1-ap0` (`AC68U-V3-5G`, ch 36 VHT80) both reached
+  `AP-ENABLED` within about 25 seconds, `router-wifi.conf` was present, every uci-default had
+  been consumed, there was no `unsupported board` warning, LAN was `192.168.1.1`, and
+  `b43_next` was loaded.
+- Keep the throughput and contention tests below as the remaining work.
 
 ## Remaining: client throughput and contention
 
@@ -35,7 +37,7 @@ iperf3 -c 192.168.1.1 -P 4 -R   # router -> client
 ```
 
 Reference from the same driver on other boards: 2.4 GHz HT20 ≈ 140/160, 5 GHz VHT80
-≈ 360/380 Mbit/s (EA6900 soak); up to 414/414 on an RT‑AC56U. This board is an 800 MHz
+≈ 360/380 Mbit/s (EA6900 soak); up to 414/414 on an RT‑AC56U. This board is a 1 GHz
 class SoC, so expect somewhat less.
 
 **The important test**: keep a sustained 5 GHz download running and, at the same time, check
@@ -48,6 +50,24 @@ router-wifi-test            # radios, IRQ spread, driver health, overflow/restar
 router-wifi-test --watch    # follow the radio interrupts live
 router-wifi-test --iperf    # start an iperf3 server on the router
 ```
+
+## Remaining functional checks
+
+The shipped image uses the upstream `asus,rt-ac68u` DTS, not the V3 DTS. Confirm the hardware paths
+that are not covered by the Wi-Fi verification:
+
+1. Cold boot: both APs are `AP-ENABLED` within ~30 s; `iw dev` shows AP on both phys.
+2. Ethernet: all four LAN ports and the WAN port link and pass traffic at the expected speed;
+   `swconfig dev switch0 show` reports the expected port map.
+3. USB: test both ports; `lsusb -t` must show 5000M on a SuperSpeed device in the USB 3.0 port.
+4. Buttons/LEDs: Reset ≥5 s triggers factory reset; short Reset reboots; LAN/WAN/Wi-Fi LEDs follow
+   link and radio state. WPS does not clear NVRAM on this image.
+5. Update/recovery: `sysupgrade -n` round-trip boots with both APs; CFE recovery accepts the same TRX;
+   power loss during the kernel/UBI write is recoverable only through CFE.
+6. Routing/DNS: WAN obtains DHCP; LAN DHCP serves `192.168.1.100–249`; `dig @192.168.1.1` resolves
+   through AdGuard on `127.0.0.1#5353`; AdGuard UI answers on port 3000.
+7. Service sanity: `tailscaled` may run without a node key but must not create a tunnel; UPnP is off,
+   NAT-PMP state is intentional; no service is in a crash loop (`logread | grep -i -E 'oom|segfault|respawn'`).
 
 ## Still open
 

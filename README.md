@@ -5,7 +5,7 @@
 **Project and packaging: [imathanasia](https://github.com/imathanasia).**
 
 <p>
-<img src="images/badges/openwrt.svg" alt="OpenWrt 25.12"> <img src="images/badges/kernel.svg" alt="kernel 6.18">
+<img src="images/badges/openwrt.svg" alt="OpenWrt SNAPSHOT r0-25058cf"> <img src="images/badges/kernel.svg" alt="kernel 6.18">
 <img src="images/badges/soc.svg" alt="BCM47094"> <img src="images/badges/wifi.svg" alt="2x BCM4360 AC-PHY">
 <img src="images/badges/ram.svg" alt="256 MB"> <img src="images/badges/flash.svg" alt="128 MB NAND">
 </p>
@@ -24,14 +24,14 @@ every package was built for this board.
   WAN DHCP client. No second router is required.
 - **Wi-Fi on at boot** — `AC68U-V3-2G` (ch 1, HT20) and `AC68U-V3-5G` (ch 36, VHT80), WPA2,
   country PL; both bridged to LAN.
-- **Remote access without ports** — Tailscale (off until it has a node key), WireGuard, OpenVPN, ocserv.
+- **Remote access without ports** — Tailscale (off until it has a node key), WireGuard, OpenVPN, ocserv packages installed; no active remote endpoint/tunnel is configured in this image.
 - **Calls stay smooth** — SQM/cake shaping on the uplink.
 - **Storage** — ksmbd SMB3 shares, aria2 downloads onto a hot-plugged disk, smartmontools.
 - **Visibility** — nlbwmon per device, vnstat totals, collectd graphs, speedtest-go.
 - **Peripherals** — ser2net, p910nd print server, usbip, WoL/UPnP.
 - **Guard rails** — banip, watchcat, mwan3 failover, Wi-Fi schedule.
 - **A real project page** — *Services → ★ Router project*: live temperature, load, RAM, uptime,
-  clients, radio state, hardware notes, recovery steps, and QR codes for both SSIDs.
+  clients, radio state, hardware notes, recovery steps, and both SSIDs.
 - **Branding you can see** — GitHub-accredited version strings, model name and a footer badge on
   every LuCI page.
 
@@ -44,7 +44,7 @@ All of this is applied on first boot by `/etc/uci-defaults`; nothing needs a ter
 | **Router mode** | LAN `192.168.1.1/24`, DHCP server on (`100–249`, 12 h), WAN DHCP client |
 | **Wi-Fi** | `AC68U-V3-2G` ch 1 HT20 and `AC68U-V3-5G` ch 36 VHT80, WPA2-PSK, country PL, on by default |
 | **DNS / adblock** | AdGuard Home (`127.0.0.1:5353`, web `:3000`, AdGuard filter on, Quad9 DoH); dnsmasq forwards to it |
-| **VPN** | Tailscale (+LuCI), WireGuard (+LuCI), OpenVPN client/server, ocserv |
+| **VPN** | Tailscale (+LuCI), WireGuard (+LuCI), OpenVPN client/server, ocserv packages installed; no active remote endpoint/tunnel is configured |
 | **QoS** | SQM / cake |
 | **Stats** | collectd RRD graphs, nlbwmon per device, vnstat totals, web terminal (ttyd) |
 | **Storage** | ksmbd SMB3, ext4 automount, SMART, aria2 |
@@ -88,15 +88,23 @@ More in [`images/`](images/) — login, statistics, nlbwmon, SQM, wireless, AdGu
 
 | Build | What changed |
 |---|---|
-| **v1.5** (current) | Router mode by default (LAN `192.168.1.1`, DHCP on, WAN DHCP), Wi-Fi and AdGuard on, GitHub branding in firmware/model strings, crafted `/router.html` page with live status via CGI. |
+| **v1.6** (current) | First-boot Wi-Fi fix: the board reports `asus,rt-ac68u`, so the overlay now accepts it, bakes a working wireless config, and tolerates missing UCI options. Flashed and verified; both APs come up on a clean boot. |
+| v1.5 | Router mode by default (LAN `192.168.1.1`, DHCP on, WAN DHCP), Wi-Fi and AdGuard on, GitHub branding in firmware/model strings, crafted `/router.html` page with live status via CGI. |
 | v3.1 / v3 | Internal builds: LuCI theme fix, project page, branding; radios were opt-in then. |
 | v2 | Homelab package set, authenticated LuCI page; radios opt-in. |
 | v1 | First hardware-validated AC-PHY image. |
 
-Download the current `.trx` from the
-**[v1.5 release](https://github.com/imathanasia/rt-ac68u-v3-openwrt/releases/tag/v1.5)** (also
-mirrored in [`serve/`](serve/)). Checksums are in `SHA256SUMS`; the built image SHA-256 is
-`e601df4aab99f781f1d1e576a7f22b1d694de9769c11f44b777e06dca6c1ad14`.
+The current v1.6 rebuild artifact is staged in [`serve/`](serve/); its SHA-256 is
+`7fddaf14a68601c343283e4bb29c6bf9c5d6decbb68913323d90dbdd9e138122`. The 2026-12-09 rebuild adds the
+corrected page, dynamic SVG QR, and review fixes (Wi-Fi settings persist across reboots, one-time
+first-boot setup, stock Tailscale service disabled); it is not yet hardware-tested. The v1.5 image remains at
+the **[v1.5 release](https://github.com/imathanasia/rt-ac68u-v3-openwrt/releases/tag/v1.5)**.
+Checksums are in [`serve/SHA256SUMS`](serve/SHA256SUMS). From the `serve/` directory, verify with
+`sha256sum -c SHA256SUMS`.
+
+> **v1.5 caveat:** the v1.5 GitHub release has a known first-boot Wi-Fi defect: both phys probe but no AP
+> is created until `/rom/etc/uci-defaults/95-wifi-on.sh` is run manually. Use the v1.6 artifact in `serve/`
+> for a working first boot.
 
 ## Build
 
@@ -110,20 +118,34 @@ updates feeds, applies the unpack and LuCI footer patches, copies `files/` into 
 scrubs stale DNS rc.d links, builds with `make -j$(nproc)`, asserts the `RT-AC68U` model string in
 the TRX trailer, and prints the SHA-256.
 
-Source: OpenWrt 25.12 + flatstik/AC66U_B1 branch `b43-ac-phy` @ `25058cf7`, kernel 6.18.60,
-b43 AC-PHY. Artifact: `bin/targets/bcm53xx/generic/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`.
+The checked-in script targets the `-v3` profile. The v1.6 image was built for the upstream
+`asus_rt-ac68u` device because the live board reports `asus,rt-ac68u`; the exact manual recipe is in
+[`docs/build.md`](docs/build.md). Running `./scripts/build.sh` unchanged does **not** reproduce the
+staged v1.6 TRX.
+
+Source: OpenWrt main `SNAPSHOT` (`r0-25058cf`) + flatstik/AC66U_B1 branch `b43-ac-phy` @ `25058cf7`,
+kernel 6.18.60, b43 AC-PHY. Artifact:
+`bin/targets/bcm53xx/generic/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`.
 Build notes and traps in [`docs/build.md`](docs/build.md) and [`docs/discoveries.md`](docs/discoveries.md).
 
 ## Flash and recover
 
-There is **no sysupgrade image** for this board; every install or update is a `.trx` written from
-recovery:
+Validated only on the ASUS RT-AC68U **V3** (BCM47094, 2× BCM4360 AC-PHY). Do not flash
+RT-AC68U V1/V2, RT-AC66U, RT-AC66U B1, or RT-AC3200.
+
+From stock ASUS firmware or DD-WRT, install from **CFE recovery** (the stock web UI rejects
+unsigned images):
 
 1. Power off, hold **reset**, power on, release when the power LED blinks slowly.
 2. Set your PC to `192.168.1.10/24`, open `http://192.168.1.1/` and upload the `.trx` — or use ASUS
    **Firmware Restoration** with the same file, or `curl -T firmware.trx tftp://192.168.1.1/`.
-3. **Clear NVRAM** when coming from another firmware: power off, hold **WPS**, power on, keep
-   held ~10 s.
+3. Clear NVRAM with the previous firmware's method before flashing. On this OpenWrt image, the WPS
+   button does **not** clear NVRAM; hold Reset for at least 5 seconds to reset the overlay.
+
+Once OpenWrt is running, update in place with `sysupgrade -n /path/to/openwrt-bcm53xx-generic-asus_rt-ac68u-squashfs.trx`
+(verified with v1.6; the NAND-aware platform upgrade does not need a Reset hold). CFE recovery
+remains the fallback if the unit does not boot. The update is single-slot, so do not cut power during
+the kernel or UBI write.
 
 ## First run
 
@@ -134,6 +156,9 @@ recovery:
 | Wi-Fi | `AC68U-V3-5G` and `AC68U-V3-2G`, key `ac68u-change-me-now` |
 | AdGuard | `admin` / `ac68u-admin` at `http://192.168.1.1:3000/` |
 | Page | *Services → ★ Router project* (`/cgi-bin/luci/admin/services/router`, embeds `/router.html`) |
+
+`/router.html` and `/cgi-bin/router` are also reachable directly without LuCI authentication. They
+read status and can reload Wi-Fi; use LuCI for authenticated access.
 
 ## Credentials
 
@@ -156,9 +181,10 @@ Change all three after flashing: `passwd`, AdGuard → *Settings*, and the wirel
 
 ## Versioning
 
-Releases continue from **v1.5**; the internal build trail (v1 AC-PHY image, v2 homelab packages,
-v3 page/branding) is kept in [`CHANGELOG.md`](CHANGELOG.md). Firmware images live in **Releases**;
-the tree carries checksums only.
+The release trail continues from **v1.5**; **v1.6** is the current verified build, staged in
+[`serve/`](serve/). The internal build trail (v1 AC-PHY image, v2 homelab packages, v3 page/branding)
+is kept in [`CHANGELOG.md`](CHANGELOG.md). Older release images remain in **Releases**; the tree
+mirrors the current build in `serve/` with checksums.
 
 ## License and credits
 

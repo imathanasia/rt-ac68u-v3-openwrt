@@ -6,7 +6,7 @@ Not in the image, safe to add with `apk add`:
 |---|---|
 | `luci-app-diskman` | partition/format disks from the UI |
 | `luci-app-hddinfo`, `hddidle` | spin-down and SMART details for USB disks |
-| `luci-app-wol` | wake-on-LAN (already present as `luci-app-wol`) |
+| `luci-app-wol` | wake-on-LAN (already present) |
 | `nmap`, `tcpdump`, `iperf3` | diagnostics |
 | `luci-app-openvpn` | server UI (openvpn itself is installed) |
 | `mosquitto-ssl`, `nut` | MQTT and UPS monitoring |
