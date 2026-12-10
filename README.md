@@ -94,8 +94,9 @@ More in [`images/`](images/) — login, statistics, nlbwmon, SQM, wireless, AdGu
 | v2 | Homelab package set, authenticated LuCI page; radios opt-in. |
 | v1 | First hardware-validated AC-PHY image. |
 
-The current v1.6 rebuild artifact is staged in [`serve/`](serve/); its SHA-256 is
-`7fddaf14a68601c343283e4bb29c6bf9c5d6decbb68913323d90dbdd9e138122`. The 2026-12-09 rebuild adds the
+The current v1.6 rebuild artifact is published as the
+**[v1.6 release](https://github.com/imathanasia/rt-ac68u-v3-openwrt/releases/tag/v1.6)** (also tracked in
+[`serve/`](serve/)); its SHA-256 is `7fddaf14a68601c343283e4bb29c6bf9c5d6decbb68913323d90dbdd9e138122`. The 2026-12-09 rebuild adds the
 corrected page, dynamic SVG QR, and review fixes (Wi-Fi settings persist across reboots, one-time
 first-boot setup, stock Tailscale service disabled); it is not yet hardware-tested. The v1.5 image remains at
 the **[v1.5 release](https://github.com/imathanasia/rt-ac68u-v3-openwrt/releases/tag/v1.5)**.
